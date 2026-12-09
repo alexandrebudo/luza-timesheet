@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gerente de Recursos — Disponibilidade</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Figtree,system-ui,sans-serif;color:#4A4250;background:#FAF9FB}
+*{box-sizing:border-box}
+a{color:#8C5BA8;text-decoration:none}a:hover{color:#6B4485}
+h1,h2{font-family:Figtree,sans-serif;margin:0;font-weight:800;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #D6D0DB;background:#fff;color:#4A4250;font:500 14px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.btn.pri{background:#C24A1A;border-color:#C24A1A;color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:#8C5BA8}
+.btn.danger{color:#B91C1C;border-color:#FCA5A5}
+.in{min-height:36px;padding:0 10px;border:1px solid #D6D0DB;border-radius:8px;font:14px Figtree,sans-serif;background:#fff;color:#4A4250;width:100%}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#4A4250}
+.card{background:#fff;border:1px solid #E7E3EA;border-radius:12px}
+.th{display:grid;gap:12px;padding:11px 16px;font-size:12px;font-weight:600;color:#fff;text-transform:uppercase;letter-spacing:.04em;background:#4B4352;border-bottom:1px solid #4B4352}
+.tr{display:grid;gap:12px;padding:10px 16px;align-items:center;font-size:14px;border-bottom:1px solid #EFECF1}
+.chip{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;background:#F4EEF8;color:#6B4485;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:#4A4250;font:500 14px Figtree,sans-serif;background:none;border:0;width:100%;text-align:left;cursor:pointer}
+.nav.on{background:#F4EEF8;color:#8C5BA8}
+.role{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:500;color:#5E5565}
+.role.on{background:#4A4250;color:#fff}.role.on:hover{color:#fff}
+.mut{color:#6F6676;font-size:13px}
+.kpi{font:700 24px Figtree,sans-serif;margin-top:6px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column">
+<div style="height:6px;background:linear-gradient(90deg,#E8622A,#F5AC2E 50%,#8C5BA8)"></div>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 24px;background:#fff;border-bottom:1px solid #E7E3EA">
+<div style="display:flex;align-items:center;gap:10px">
+<strong style="font-family:Figtree,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1">LUZA</strong>
+<span style="font-size:15px;font-weight:600;color:#8C5BA8">Timesheet</span>
+<span class="chip" style="background:#FEF3C7;color:#92400E">Protótipo</span>
+</div>
+<nav aria-label="Ver como perfil" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+<span class="mut" style="margin-right:6px">Ver como</span>
+<a class="role" href="Main.dc.html">Administrador</a>
+<a class="role" href="PMO.dc.html">PMO</a>
+<a class="role" href="GerenteProjeto.dc.html">Gerente de Projeto</a>
+<a class="role" href="TeamMember.dc.html">Team Member</a>
+<a class="role on" href="GerenteRecursos.dc.html">Gerente de Recursos</a>
+</nav>
+<div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:50%;background:#4A4250;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600">JP</span><div style="font-size:13px;line-height:1.3"><div style="font-weight:600">Juliana Prado</div><div class="mut" style="font-size:12px">Gerente de Recursos</div></div></div>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<aside style="flex:1 1 220px;padding:16px;background:#fff;border-right:1px solid #E7E3EA;display:flex;flex-direction:column;gap:4px">
+<div class="mut" style="padding:8px 12px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Recursos</div>
+<button class="nav on">Disponibilidade</button>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:20px">
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" style="padding:10px 14px;border-radius:8px;background:#DCFCE7;color:#166534;font-size:14px;font-weight:500">{{toast}}</div></sc-if>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div><h1 style="font-size:26px">Disponibilidade de recursos</h1><p class="mut" style="margin:6px 0 0;font-size:14px">Ocupação planejada por semana: assinaturas em atividades sobre a capacidade, já descontados feriados e ausências.</p></div>
+<div style="display:flex;gap:8px"><button class="btn" onClick="{{exportCsv}}">Exportar CSV</button><button class="btn" onClick="{{exportXls}}">Exportar Excel</button></div>
+</div>
+<div class="card" style="padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px">
+<label class="lbl">Horizonte<select class="in"><option>Próximas 8 semanas</option><option>Próximas 4 semanas</option><option>Próximo trimestre</option></select></label>
+<label class="lbl">Unidade de negócio<select class="in" value="{{f.unidade}}" onChange="{{setUnidade}}"><option value="">Todas</option><option>Delivery Financeiro</option><option>Delivery Varejo</option></select></label>
+<label class="lbl">Papel<select class="in" value="{{f.papel}}" onChange="{{setPapel}}"><option value="">Todos</option><option>Dev backend</option><option>Dev frontend</option><option>QA</option><option>Analista de negócios</option></select></label>
+<label class="lbl">Vínculo<select class="in" value="{{f.vinc}}" onChange="{{setVinc}}"><option value="">CLT e PJ</option><option>CLT</option><option>PJ</option></select></label>
+<label class="lbl">Exibir<select class="in" value="{{f.modo}}" onChange="{{setModo}}"><option value="pct">% de ocupação</option><option value="h">Horas livres</option></select></label>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:14px">
+<div class="card" style="padding:16px"><div class="mut">Capacidade no período</div><div class="kpi">{{k.cap}} h</div></div>
+<div class="card" style="padding:16px"><div class="mut">Horas assinadas</div><div class="kpi">{{k.aloc}} h</div></div>
+<div class="card" style="padding:16px"><div class="mut">Horas disponíveis</div><div class="kpi" style="color:#9A3B12">{{k.livre}} h</div></div>
+<div class="card" style="padding:16px"><div class="mut">Ocupação média</div><div class="kpi">{{k.util}}</div></div>
+<div class="card" style="padding:16px"><div class="mut">Pessoas sobrealocadas</div><div class="kpi" style="color:#C24A1A">{{k.over}}</div></div>
+</div>
+<div class="card" style="overflow-x:auto"><div style="min-width:1080px">
+<div class="th" style="grid-template-columns:1.8fr 1.1fr 60px repeat(8,74px) 90px"><span>Profissional</span><span>Papel</span><span>Vínc.</span><sc-for list="{{weeks}}" as="w"><span style="text-align:center">{{w.lbl}}<br><span style="font-weight:400;text-transform:none">{{w.sub}}</span></span></sc-for><span style="text-align:right">Livre</span></div>
+<sc-for list="{{people}}" as="p" hint-placeholder-count="8">
+<div class="tr" style="grid-template-columns:1.8fr 1.1fr 60px repeat(8,74px) 90px">
+<div><div style="font-weight:600">{{p.nome}}</div><div class="mut" style="font-size:12px">{{p.unidade}}</div></div><span>{{p.papel}}</span><span>{{p.vinc}}</span>
+<sc-for list="{{p.cells}}" as="c"><span style="text-align:center;font-weight:600;font-size:13px;padding:8px 0;border-radius:6px;{{c.style}}" title="{{c.title}}">{{c.v}}</span></sc-for>
+<strong style="text-align:right">{{p.livre}} h</strong>
+</div>
+</sc-for>
+<sc-if value="{{noPeople}}" hint-placeholder-val="{{ false }}"><div class="mut" style="padding:24px 16px">Ninguém com esses filtros.</div></sc-if>
+</div>
+<div style="display:flex;gap:14px;padding:12px 16px;flex-wrap:wrap;font-size:12px;color:#5E5565;border-top:1px solid #E7E3EA">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#F4EEF8;border:1px solid #D6D0DB"></span>Até 50% — disponível</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#D9C6E6"></span>51–89%</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#8C5BA8"></span>90–100% — ocupado</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#C24A1A"></span>Acima de 100% — sobrealocado</span>
+<span>Semanas com * têm feriado ou ausência.</span>
+</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+var WEEKS=[['14/12',''],['21/12','Natal*'],['28/12','Ano-novo*'],['04/01',''],['11/01',''],['18/01',''],['25/01','Aniv. SP*'],['01/02','']];
+var CAPW=[40,32,32,40,40,40,32,40];
+var P=[['Camila Rocha','Dev backend','PJ','Delivery Financeiro',[44,44,40,40,40,40,40,40]],['Diego Martins','Dev frontend','CLT','Delivery Financeiro',[20,16,0,20,20,20,20,20],[0,0,1,0,0,0,0,0]],['Ana Ribeiro','QA','CLT','Delivery Financeiro',[8,8,8,24,24,24,24,24]],['Pedro Alves','Dev backend','PJ','Delivery Financeiro',[40,40,40,40,44,44,40,24]],['Sofia Mendes','Analista de negócios','CLT','Delivery Varejo',[30,24,24,30,30,30,24,30]],['Lucas Moreira','Dev frontend','PJ','Delivery Varejo',[0,0,0,0,24,24,24,24]],['Larissa Nunes','Analista de negócios','CLT','Delivery Varejo',[36,28,28,36,36,36,30,36]],['Rodrigo Teles','QA','CLT','Delivery Varejo',[16,12,0,16,16,16,12,16],[0,0,1,0,0,0,0,0]]];
+class Component extends DCLogic {
+constructor(props){super(props);this.state={f:{unidade:'',papel:'',vinc:'',modo:'pct'},toast:''};}
+note(t){var s=this;this.setState({toast:t});clearTimeout(this._t);this._t=setTimeout(function(){s.setState({toast:''});},2600);}
+renderVals(){var s=this,st=this.state,f=st.f;var cap=0,aloc=0,over=0;
+var list=P.filter(function(p){return (!f.unidade||p[3]===f.unidade)&&(!f.papel||p[1]===f.papel)&&(!f.vinc||p[2]===f.vinc);}).map(function(p){var livre=0,isOver=false;
+var cells=p[4].map(function(h,i){var c=CAPW[i]-((p[5]&&p[5][i])?CAPW[i]:0);var aus=p[5]&&p[5][i];cap+=c;aloc+=h;var fr=Math.max(0,c-h);livre+=fr;var pct=c?Math.round(h/c*100):0;if(pct>100)isOver=true;
+var style=aus?'background:#EFECF1;color:#5E5565':pct>100?'background:#C24A1A;color:#fff':pct>=90?'background:#8C5BA8;color:#fff':pct>50?'background:#D9C6E6;color:#4A4250':'background:#F4EEF8;color:#4A4250';
+return {v:aus?'Férias':f.modo==='h'?fr+' h':pct+'%',style:style,title:aus?'Ausência programada':h+' h assinadas de '+c+' h de capacidade'};});
+if(isOver)over++;return {nome:p[0],papel:p[1],vinc:p[2],unidade:p[3],cells:cells,livre:livre,_l:livre};}).sort(function(a,b){return b._l-a._l;});
+var setF=function(k){return function(e){var v=e.target.value;s.setState(function(z){var n=Object.assign({},z.f);n[k]=v;return {f:n};});};};
+return {toast:st.toast,f:f,setUnidade:setF('unidade'),setPapel:setF('papel'),setVinc:setF('vinc'),setModo:setF('modo'),
+weeks:WEEKS.map(function(w){return {lbl:w[0],sub:w[1]||' '};}),people:list,noPeople:!list.length,
+k:{cap:cap,aloc:aloc,livre:Math.max(0,cap-aloc),util:cap?Math.round(aloc/cap*100)+'%':'—',over:over},
+exportCsv:function(){s.note('Exportação CSV gerada com '+list.length+' profissionais.');},exportXls:function(){s.note('Exportação Excel gerada com '+list.length+' profissionais.');}};}
+}
+</script>
+</body>
+</html>

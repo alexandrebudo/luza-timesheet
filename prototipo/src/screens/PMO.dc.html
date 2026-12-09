@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>PMO — Projetos e linhas de base</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Figtree,system-ui,sans-serif;color:#4A4250;background:#FAF9FB}
+*{box-sizing:border-box}
+a{color:#8C5BA8;text-decoration:none}a:hover{color:#6B4485}
+h1,h2{font-family:Figtree,sans-serif;margin:0;font-weight:800;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #D6D0DB;background:#fff;color:#4A4250;font:500 14px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.btn.pri{background:#C24A1A;border-color:#C24A1A;color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:#8C5BA8}
+.in{min-height:36px;padding:0 10px;border:1px solid #D6D0DB;border-radius:8px;font:14px Figtree,sans-serif;background:#fff;color:#4A4250;width:100%}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#4A4250}
+.card{background:#fff;border:1px solid #E7E3EA;border-radius:12px}
+.th{display:grid;gap:12px;padding:11px 16px;font-size:12px;font-weight:600;color:#fff;text-transform:uppercase;letter-spacing:.04em;background:#4B4352;border-bottom:1px solid #4B4352}
+.tr{display:grid;gap:12px;padding:10px 16px;align-items:center;font-size:14px;border-bottom:1px solid #EFECF1}
+.chip{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;background:#F4EEF8;color:#6B4485;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:#4A4250;font:500 14px Figtree,sans-serif;background:none;border:0;width:100%;text-align:left;cursor:pointer}
+.nav.on{background:#F4EEF8;color:#8C5BA8}
+.role{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:500;color:#5E5565}
+.role.on{background:#4A4250;color:#fff}.role.on:hover{color:#fff}
+.mut{color:#6F6676;font-size:13px}
+.tab{padding:10px 4px;border:0;background:none;font:500 14px Figtree,sans-serif;color:#5E5565;border-bottom:2px solid transparent;cursor:pointer}
+.tab.on{color:#8C5BA8;border-bottom-color:#8C5BA8}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column">
+<div style="height:6px;background:linear-gradient(90deg,#E8622A,#F5AC2E 50%,#8C5BA8)"></div>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 24px;background:#fff;border-bottom:1px solid #E7E3EA">
+<div style="display:flex;align-items:center;gap:10px">
+<strong style="font-family:Figtree,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1">LUZA</strong>
+<span style="font-size:15px;font-weight:600;color:#8C5BA8">Timesheet</span>
+<span class="chip" style="background:#FEF3C7;color:#92400E">Protótipo</span>
+</div>
+<nav aria-label="Ver como perfil" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+<span class="mut" style="margin-right:6px">Ver como</span>
+<a class="role" href="Main.dc.html">Administrador</a>
+<a class="role on" href="PMO.dc.html">PMO</a>
+<a class="role" href="GerenteProjeto.dc.html">Gerente de Projeto</a>
+<a class="role" href="TeamMember.dc.html">Team Member</a>
+<a class="role" href="GerenteRecursos.dc.html">Gerente de Recursos</a>
+</nav>
+<div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:50%;background:#4A4250;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600">RL</span><div style="font-size:13px;line-height:1.3"><div style="font-weight:600">Rafael Lima</div><div class="mut" style="font-size:12px">PMO</div></div></div>
+</header>
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<aside style="flex:1 1 220px;padding:16px;background:#fff;border-right:1px solid #E7E3EA;display:flex;flex-direction:column;gap:4px">
+<div class="mut" style="padding:8px 12px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">PMO</div>
+<button class="nav {{navProj}}" onClick="{{goList}}">Projetos</button>
+<button class="nav {{navNovo}}" onClick="{{goNovo}}">Novo projeto</button>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:20px">
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" style="padding:10px 14px;border-radius:8px;background:#DCFCE7;color:#166534;font-size:14px;font-weight:500">{{toast}}</div></sc-if>
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div><h1 style="font-size:26px">Projetos</h1><p class="mut" style="margin:6px 0 0;font-size:14px">Cliente → Contrato → Projeto. Abra um projeto para completar dados e criar a linha de base.</p></div>
+<button class="btn pri" onClick="{{goNovo}}">+ Novo projeto</button>
+</div>
+<div class="card" style="overflow-x:auto"><div style="min-width:980px">
+<div class="th" style="grid-template-columns:90px 2fr 1.2fr 1fr 80px 1.2fr 1.3fr 110px 120px"><span>Código</span><span>Projeto</span><span>Cliente</span><span>Contrato</span><span>Tipo</span><span>Gerente</span><span>Período</span><span>Status</span><span>Linha de base</span></div>
+<sc-for list="{{projects}}" as="p" hint-placeholder-count="4">
+<div class="tr" style="grid-template-columns:90px 2fr 1.2fr 1fr 80px 1.2fr 1.3fr 110px 120px">
+<span class="mut" style="color:#4A4250">{{p.codigo}}</span>
+<button class="btn ghost" style="justify-content:flex-start;padding:0;font-weight:600" onClick="{{p.open}}">{{p.nome}}</button>
+<span>{{p.cliente}}</span><span>{{p.contrato}}</span><span>{{p.tipo}}</span><span>{{p.gerente}}</span><span>{{p.periodo}}</span>
+<span><span class="chip" style="{{p.statusStyle}}">{{p.status}}</span></span>
+<span><span class="chip" style="{{p.baseStyle}}">{{p.baseTxt}}</span></span>
+</div>
+</sc-for>
+</div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isNovo}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div class="mut"><button class="btn ghost" style="padding:0;min-height:0" onClick="{{goList}}">Projetos</button> › Novo projeto</div>
+<h1 style="font-size:26px">Novo projeto</h1>
+<ol style="display:flex;gap:8px;list-style:none;padding:0;margin:8px 0 0;flex-wrap:wrap">
+<sc-for list="{{steps}}" as="s"><li style="{{s.style}}">{{s.n}}. {{s.label}}</li></sc-for>
+</ol>
+</div>
+</sc-if>
+
+<sc-if value="{{isDet}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div class="mut"><button class="btn ghost" style="padding:0;min-height:0" onClick="{{goList}}">Projetos</button> › {{f.codigo}}</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="font-size:26px">{{f.nome}}</h1><span class="chip" style="{{detBaseStyle}}">{{detBaseTxt}}</span></div>
+<div class="mut">{{f.cliente}} · {{f.contrato}} · Gerente: {{f.gerente}}</div>
+<div role="tablist" style="display:flex;gap:24px;border-bottom:1px solid #E7E3EA;flex-wrap:wrap;margin-top:6px">
+<sc-for list="{{tabs}}" as="t"><button role="tab" class="tab {{t.cls}}" onClick="{{t.go}}">{{t.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showBasicos}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px">
+<h2 style="font-size:17px">Dados básicos</h2>
+<div class="grid2">
+<label class="lbl">Nome do projeto *<input class="in" value="{{f.nome}}" onChange="{{on.nome}}" placeholder="Ex.: Portal de Investimentos"></label>
+<label class="lbl">Cliente *<select class="in" value="{{f.cliente}}" onChange="{{on.cliente}}"><option value="">Selecione</option><option>Banco Alfa</option><option>Varejo Beta</option><option>Seguradora Gama</option><option>Interno</option></select></label>
+<label class="lbl">Contrato<select class="in" value="{{f.contrato}}" onChange="{{on.contrato}}"><option value="">Selecione</option><option>CT-2026-018</option><option>CT-2026-022</option><option>CT-2026-031</option><option>Sem contrato (interno)</option></select></label>
+<label class="lbl">Tipo<select class="in" value="{{f.tipo}}" onChange="{{on.tipo}}"><option>Externo</option><option>Interno</option></select></label>
+<label class="lbl">Unidade de negócio<select class="in" value="{{f.unidade}}" onChange="{{on.unidade}}"><option>Delivery Financeiro</option><option>Delivery Varejo</option><option>PMO Corporativo</option></select></label>
+<label class="lbl">Gerente de projeto<select class="in" value="{{f.gerente}}" onChange="{{on.gerente}}"><option>Bruno Tavares</option><option>Larissa Nunes</option></select></label>
+<label class="lbl">Início *<input class="in" type="date" value="{{f.inicio}}" onChange="{{on.inicio}}"></label>
+<label class="lbl">Término *<input class="in" type="date" value="{{f.fim}}" onChange="{{on.fim}}"></label>
+<label class="lbl">Status<select class="in" value="{{f.status}}" onChange="{{on.status}}"><option>Planejamento</option><option>Em andamento</option><option>Suspenso</option><option>Encerrado</option></select></label>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showCompletos}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px">
+<h2 style="font-size:17px">Dados completos</h2>
+<div class="grid2">
+<label class="lbl">Modelo de faturamento<select class="in" value="{{f.modelo}}" onChange="{{on.modelo}}"><option>Time &amp; Material</option><option>Preço fixo</option><option>Banco de horas</option><option>Sem faturamento (interno)</option></select></label>
+<label class="lbl">Classificação padrão das horas<select class="in" value="{{f.classif}}" onChange="{{on.classif}}"><option>Billable</option><option>Non-billable</option></select></label>
+<label class="lbl">Categoria non-billable (se aplicável)<select class="in" value="{{f.catNB}}" onChange="{{on.catNB}}"><option value="">—</option><option>Projetos internos</option><option>Treinamentos</option><option>Pré-vendas</option><option>Pesquisa e desenvolvimento</option><option>Gestão interna</option></select></label>
+<label class="lbl">Valor do contrato (R$)<input class="in" value="{{f.valor}}" onChange="{{on.valor}}" placeholder="[VALOR]"></label>
+<label class="lbl">Orçamento de horas<input class="in" value="{{f.orcHoras}}" onChange="{{on.orcHoras}}"></label>
+<label class="lbl">Centro de custo<input class="in" value="{{f.cc}}" onChange="{{on.cc}}"></label>
+<label class="lbl">Aprovador dos apontamentos<select class="in" value="{{f.aprovador}}" onChange="{{on.aprovador}}"><option>Gerente do projeto</option><option>Gerente do projeto + PMO</option></select></label>
+<label class="lbl">Alerta de desvio sobre a linha de base (%)<input class="in" value="{{f.alerta}}" onChange="{{on.alerta}}"></label>
+</div>
+<label class="lbl">Escopo e objetivos<textarea class="in" style="min-height:90px;padding:10px" value="{{f.escopo}}" onChange="{{on.escopo}}"></textarea></label>
+</div>
+</sc-if>
+
+<sc-if value="{{showRevisao}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding:22px;display:flex;flex-direction:column;gap:12px">
+<h2 style="font-size:17px">Revisão</h2>
+<sc-for list="{{review}}" as="r"><div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid #EFECF1"><span class="mut" style="font-size:14px">{{r.k}}</span><strong style="text-align:right">{{r.v}}</strong></div></sc-for>
+<p class="mut" style="margin:4px 0 0">Após criar, cadastre atividades e estimativas e congele a linha de base inicial (v1).</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isNovo}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:10px 12px;border-radius:8px;background:#FEE2E2;color:#991B1B;font-size:14px">{{err}}</div></sc-if>
+<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+<sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{back}}">Voltar</button></sc-if>
+<button class="btn pri" onClick="{{next}}">{{nextLabel}}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showSaveDet}}" hint-placeholder-val="{{ false }}"><button class="btn pri" style="align-self:flex-end" onClick="{{saveDet}}">Salvar alterações</button></sc-if>
+
+<sc-if value="{{showAtiv}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="overflow-x:auto">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:12px;flex-wrap:wrap;border-bottom:1px solid #E7E3EA"><div><h2 style="font-size:17px">Atividades e estimativas</h2><div class="mut">A assinatura de Team Members é feita pelo Gerente de Projeto.</div></div><button class="btn" onClick="{{addAtiv}}">+ Atividade</button></div>
+<div style="min-width:860px">
+<div class="th" style="grid-template-columns:2fr 150px 150px 110px 100px"><span>Atividade</span><span>Início</span><span>Término</span><span>Horas plano</span><span>Billable</span></div>
+<sc-for list="{{ativ}}" as="a" hint-placeholder-count="5">
+<div class="tr" style="grid-template-columns:2fr 150px 150px 110px 100px">
+<input class="in" value="{{a.nome}}" onChange="{{a.setNome}}" aria-label="Nome da atividade">
+<input class="in" type="date" value="{{a.inicio}}" onChange="{{a.setIni}}" aria-label="Início">
+<input class="in" type="date" value="{{a.fim}}" onChange="{{a.setFim}}" aria-label="Término">
+<input class="in" value="{{a.plan}}" onChange="{{a.setPlan}}" aria-label="Horas planejadas" style="text-align:right">
+<label style="display:flex;align-items:center;gap:8px;min-height:36px"><input type="checkbox" checked="{{a.billable}}" onChange="{{a.togBill}}" style="width:18px;height:18px;accent-color:#8C5BA8">{{a.billTxt}}</label>
+</div>
+</sc-for>
+<div class="tr" style="grid-template-columns:2fr 150px 150px 110px 100px;font-weight:600;border-bottom:0"><span>Total</span><span></span><span></span><span style="text-align:right;padding-right:10px">{{planTotal}} h</span><span></span></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showBase}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px">
+<div class="card" style="padding:16px"><div class="mut">Linha de base vigente</div><div style="font:700 24px Figtree,sans-serif;margin-top:6px">{{kpi.vig}}</div></div>
+<div class="card" style="padding:16px"><div class="mut">Horas na linha de base</div><div style="font:700 24px Figtree,sans-serif;margin-top:6px">{{kpi.base}}</div></div>
+<div class="card" style="padding:16px"><div class="mut">Plano atual</div><div style="font:700 24px Figtree,sans-serif;margin-top:6px">{{kpi.plan}}</div></div>
+<div class="card" style="padding:16px"><div class="mut">Desvio plano × linha de base</div><div style="font:700 24px Figtree,sans-serif;margin-top:6px;{{kpi.desvStyle}}">{{kpi.desv}}</div></div>
+</div>
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="font-size:17px">{{freezeTitle}}</h2>
+<sc-if value="{{notFreezing}}" hint-placeholder-val="{{ true }}"><button class="btn pri" onClick="{{startFreeze}}">{{freezeBtn}}</button></sc-if></div>
+<sc-if value="{{freezing}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p class="mut" style="margin:0">Será congelado o plano atual: {{planTotal}} h em {{ativCount}} atividades. A versão anterior passa a “Substituída” e segue consultável.</p>
+<label class="lbl">Motivo / solicitação de mudança *<textarea class="in" style="min-height:70px;padding:10px" value="{{motivo}}" onChange="{{setMotivo}}" placeholder="Ex.: CR-04 — inclusão do módulo de câmbio"></textarea></label>
+<sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:10px 12px;border-radius:8px;background:#FEE2E2;color:#991B1B;font-size:14px">{{err}}</div></sc-if>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onClick="{{cancelFreeze}}">Cancelar</button><button class="btn pri" onClick="{{doFreeze}}">Congelar como {{nextV}}</button></div>
+</div>
+</sc-if>
+</div>
+<div class="card" style="overflow-x:auto"><div style="min-width:860px">
+<div class="th" style="grid-template-columns:2fr 1.3fr 100px 100px 100px 110px"><span>Atividade</span><span>Datas na linha de base</span><span style="text-align:right">Base (h)</span><span style="text-align:right">Plano (h)</span><span style="text-align:right">Realizado (h)</span><span style="text-align:right">Desvio</span></div>
+<sc-for list="{{cmp}}" as="c" hint-placeholder-count="5">
+<div class="tr" style="grid-template-columns:2fr 1.3fr 100px 100px 100px 110px"><span>{{c.nome}}</span><span class="mut" style="color:#4A4250">{{c.datas}}</span><span style="text-align:right">{{c.base}}</span><span style="text-align:right">{{c.plan}}</span><span style="text-align:right">{{c.real}}</span><span style="text-align:right;font-weight:600;{{c.desvStyle}}">{{c.desv}}</span></div>
+</sc-for>
+</div></div>
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:17px">Histórico de linhas de base</h2>
+<sc-for list="{{hist}}" as="h" hint-placeholder-count="2"><div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #EFECF1;flex-wrap:wrap"><strong style="width:40px">{{h.vtxt}}</strong><span class="chip" style="{{h.style}}">{{h.status}}</span><span style="flex:1 1 240px;font-size:14px">{{h.motivo}}</span><span class="mut">{{h.horas}} h · {{h.data}} · {{h.autor}}</span></div></sc-for>
+<sc-if value="{{noHist}}" hint-placeholder-val="{{ false }}"><div class="mut">Nenhuma linha de base criada ainda.</div></sc-if>
+</div>
+</div>
+</sc-if>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+function A(id,nome,b,i,f,plan,base,real){return {id:id,nome:nome,billable:b,inicio:i,fim:f,plan:plan,base:base,baseIni:base==null?'':i,baseFim:base==null?'':f,real:real};}
+function br(d){if(!d)return '—';var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function num(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n;}
+class Component extends DCLogic {
+constructor(props){super(props);this.state={scr:'list',tab:'basicos',selId:null,step:1,err:'',toast:'',freezing:false,motivo:'',draft:this.blank(),
+projects:[
+{codigo:'PRJ-0142',nome:'Portal de Investimentos',cliente:'Banco Alfa',contrato:'CT-2026-018',tipo:'Externo',unidade:'Delivery Financeiro',gerente:'Bruno Tavares',inicio:'2026-09-01',fim:'2027-03-31',status:'Em andamento',modelo:'Time & Material',classif:'Billable',catNB:'',valor:'[VALOR]',orcHoras:'4800',cc:'CC-4102',aprovador:'Gerente do projeto',alerta:'10',escopo:'Novo portal de investimentos para clientes pessoa física.',
+ativ:[A('a1','Discovery e especificação',true,'2026-09-01','2026-09-30',320,320,318),A('a2','Desenvolvimento backend',true,'2026-10-01','2027-02-15',1900,1800,860),A('a3','Desenvolvimento frontend',true,'2026-10-01','2027-02-15',1500,1500,640),A('a4','Testes integrados',true,'2026-12-10','2027-03-15',700,780,0),A('a5','Gestão do projeto',false,'2026-09-01','2027-03-31',380,400,132)],
+baselines:[{v:1,data:'28/08/2026',horas:4600,autor:'Rafael Lima',motivo:'Linha de base inicial aprovada no kickoff',status:'Substituída'},{v:2,data:'15/10/2026',horas:4800,autor:'Rafael Lima',motivo:'CR-03 — inclusão do módulo de renda fixa',status:'Vigente'}]},
+{codigo:'PRJ-0151',nome:'Migração Data Lake',cliente:'Varejo Beta',contrato:'CT-2026-022',tipo:'Externo',unidade:'Delivery Varejo',gerente:'Larissa Nunes',inicio:'2027-01-11',fim:'2027-06-30',status:'Planejamento',modelo:'Preço fixo',classif:'Billable',catNB:'',valor:'[VALOR]',orcHoras:'2600',cc:'CC-4207',aprovador:'Gerente do projeto',alerta:'10',escopo:'',
+ativ:[A('b1','Assessment do ambiente atual',true,'2027-01-11','2027-02-05',240,null,0),A('b2','Pipelines de ingestão',true,'2027-02-08','2027-05-14',1400,null,0)],baselines:[]},
+{codigo:'PRJ-0098',nome:'Academia interna de IA',cliente:'Interno',contrato:'Sem contrato (interno)',tipo:'Interno',unidade:'PMO Corporativo',gerente:'Larissa Nunes',inicio:'2026-07-01',fim:'2026-12-18',status:'Em andamento',modelo:'Sem faturamento (interno)',classif:'Non-billable',catNB:'Treinamentos',valor:'',orcHoras:'900',cc:'CC-1001',aprovador:'Gerente do projeto',alerta:'15',escopo:'Trilhas de formação em IA aplicada.',
+ativ:[A('c1','Trilha FDE',false,'2026-07-01','2026-12-18',500,480,410),A('c2','Comunidade de prática',false,'2026-07-01','2026-12-18',300,300,255)],baselines:[{v:1,data:'25/06/2026',horas:780,autor:'Rafael Lima',motivo:'Linha de base inicial',status:'Vigente'}]},
+{codigo:'PRJ-0077',nome:'App Fidelidade',cliente:'Varejo Beta',contrato:'CT-2026-031',tipo:'Externo',unidade:'Delivery Varejo',gerente:'Bruno Tavares',inicio:'2026-02-02',fim:'2026-08-28',status:'Encerrado',modelo:'Preço fixo',classif:'Billable',catNB:'',valor:'[VALOR]',orcHoras:'3100',cc:'CC-4190',aprovador:'Gerente do projeto',alerta:'10',escopo:'',
+ativ:[A('d1','Desenvolvimento do app',true,'2026-02-02','2026-08-28',3100,3000,3240)],baselines:[{v:1,data:'28/01/2026',horas:3000,autor:'Rafael Lima',motivo:'Linha de base inicial',status:'Vigente'}]}]};}
+blank(){return {codigo:'',nome:'',cliente:'',contrato:'',tipo:'Externo',unidade:'Delivery Financeiro',gerente:'Bruno Tavares',inicio:'',fim:'',status:'Planejamento',modelo:'Time & Material',classif:'Billable',catNB:'',valor:'',orcHoras:'',cc:'',aprovador:'Gerente do projeto',alerta:'10',escopo:'',ativ:[],baselines:[]};}
+note(t){var s=this;this.setState({toast:t});clearTimeout(this._t);this._t=setTimeout(function(){s.setState({toast:''});},2600);}
+cur(){var st=this.state;return st.scr==='novo'?st.draft:st.projects.filter(function(p){return p.codigo===st.selId;})[0];}
+patch(fn){this.setState(function(st){if(st.scr==='novo')return {draft:fn(st.draft)};return {projects:st.projects.map(function(p){return p.codigo===st.selId?fn(p):p;})};});}
+upd(k){var s=this;return function(e){var v=e.target.value;s.patch(function(p){var n=Object.assign({},p);n[k]=v;return n;});};}
+updA(id,k,fn){var s=this;return function(e){var v=fn?fn(e):e.target.value;s.patch(function(p){return Object.assign({},p,{ativ:p.ativ.map(function(a){if(a.id!==id)return a;var n=Object.assign({},a);n[k]=v;return n;})});});};}
+next(){var st=this.state,d=st.draft;
+if(st.step===1){if(!d.nome.trim()||!d.cliente||!d.inicio||!d.fim)return this.setState({err:'Preencha nome, cliente, início e término.'});if(d.fim<d.inicio)return this.setState({err:'O término deve ser posterior ao início.'});return this.setState({step:2,err:''});}
+if(st.step===2)return this.setState({step:3,err:''});
+var cod='PRJ-0'+(160+st.projects.length);var p=Object.assign({},d,{codigo:cod});
+this.setState({projects:[p].concat(st.projects),scr:'det',selId:cod,tab:'atividades',draft:this.blank(),step:1});this.note('Projeto '+cod+' criado. Cadastre as atividades e congele a linha de base v1.');}
+renderVals(){var s=this,st=this.state,f=this.cur()||this.blank();
+var projects=st.projects.map(function(p){var vig=p.baselines.filter(function(b){return b.status==='Vigente';})[0];
+return {codigo:p.codigo,nome:p.nome,cliente:p.cliente,contrato:p.contrato,tipo:p.tipo,gerente:p.gerente,status:p.status,periodo:br(p.inicio)+' – '+br(p.fim),
+statusStyle:{'Em andamento':'background:#FDEEE7;color:#9A3B12','Planejamento':'background:#FEF3C7;color:#92400E','Encerrado':'background:#F1EEF3;color:#5E5565','Suspenso':'background:#FEE2E2;color:#991B1B'}[p.status]||'',
+baseTxt:vig?'v'+vig.v+' vigente':'Sem linha de base',baseStyle:vig?'background:#DCFCE7;color:#166534':'background:#FFEDD5;color:#9A3412',
+open:function(){s.setState({scr:'det',selId:p.codigo,tab:'basicos',freezing:false,err:''});}};});
+var keys=['nome','cliente','contrato','tipo','unidade','gerente','inicio','fim','status','modelo','classif','catNB','valor','orcHoras','cc','aprovador','alerta','escopo'];var on={};keys.forEach(function(k){on[k]=s.upd(k);});
+var isNovo=st.scr==='novo',isDet=st.scr==='det';
+var steps=[['Dados básicos'],['Dados completos'],['Revisão']].map(function(x,i){var a=st.step===i+1,d=st.step>i+1;return {n:i+1,label:x[0],style:'padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;'+(a?'background:#8C5BA8;color:#fff':d?'background:#FDEEE7;color:#9A3B12':'background:#E7E3EA;color:#5E5565')};});
+var tabs=[['basicos','Dados básicos'],['completos','Dados completos'],['atividades','Atividades'],['baseline','Linha de base']].map(function(t){return {label:t[1],cls:st.tab===t[0]?'on':'',go:function(){s.setState({tab:t[0],freezing:false,err:''});}};});
+var plan=0,base=0;f.ativ.forEach(function(a){plan+=num(a.plan);base+=a.base==null?0:a.base;});
+var vig=f.baselines.filter(function(b){return b.status==='Vigente';})[0];
+var dv=vig&&base?((plan-base)/base*100):null;var lim=num(f.alerta)||10;
+var dStyle=function(x){return x==null?'color:#6F6676':Math.abs(x)>lim?'color:#B91C1C':Math.abs(x)>0.05?'color:#B45309':'color:#166534';};
+var ativ=f.ativ.map(function(a){return {nome:a.nome,inicio:a.inicio,fim:a.fim,plan:a.plan,billable:a.billable,billTxt:a.billable?'Sim':'Não',setNome:s.updA(a.id,'nome'),setIni:s.updA(a.id,'inicio'),setFim:s.updA(a.id,'fim'),setPlan:s.updA(a.id,'plan'),togBill:s.updA(a.id,'billable',function(e){return e.target.checked;})};});
+var cmp=f.ativ.map(function(a){var d=a.base?((num(a.plan)-a.base)/a.base*100):null;return {nome:a.nome,datas:a.base==null?'Fora da linha de base':br(a.baseIni)+' – '+br(a.baseFim),base:a.base==null?'—':a.base,plan:num(a.plan),real:a.real,desv:d==null?'novo':(d>0?'+':'')+d.toFixed(1)+'%',desvStyle:dStyle(d)};});
+var hist=f.baselines.slice().reverse().map(function(b){return {vtxt:'v'+b.v,status:b.status,motivo:b.motivo,horas:b.horas,data:b.data,autor:b.autor,style:b.status==='Vigente'?'background:#DCFCE7;color:#166534':'background:#F1EEF3;color:#5E5565'};});
+var nv='v'+(f.baselines.length+1);
+var review=[['Projeto',f.nome],['Cliente / contrato',(f.cliente||'—')+' / '+(f.contrato||'—')],['Tipo',f.tipo],['Gerente',f.gerente],['Período',br(f.inicio)+' – '+br(f.fim)],['Faturamento',f.modelo+' · '+f.classif],['Orçamento de horas',f.orcHoras||'—'],['Centro de custo',f.cc||'—']].map(function(x){return {k:x[0],v:x[1]};});
+return {toast:st.toast,isList:st.scr==='list',isNovo:isNovo,isDet:isDet,navProj:isNovo?'':'on',navNovo:isNovo?'on':'',
+goList:function(){s.setState({scr:'list',err:''});},goNovo:function(){s.setState({scr:'novo',step:1,err:'',draft:s.blank()});},
+projects:projects,f:f,on:on,steps:steps,tabs:tabs,err:st.err,review:review,
+showBasicos:(isNovo&&st.step===1)||(isDet&&st.tab==='basicos'),showCompletos:(isNovo&&st.step===2)||(isDet&&st.tab==='completos'),showRevisao:isNovo&&st.step===3,
+showSaveDet:isDet&&(st.tab==='basicos'||st.tab==='completos'),saveDet:function(){s.note('Alterações salvas e registradas na auditoria.');},
+canBack:st.step>1,back:function(){s.setState({step:st.step-1,err:''});},next:function(){s.next();},nextLabel:st.step===3?'Criar projeto':'Continuar',
+detBaseTxt:vig?'Linha de base v'+vig.v+' vigente':'Sem linha de base',detBaseStyle:vig?'background:#DCFCE7;color:#166534':'background:#FFEDD5;color:#9A3412',
+showAtiv:isDet&&st.tab==='atividades',ativ:ativ,planTotal:plan,ativCount:f.ativ.length,
+addAtiv:function(){s.patch(function(p){return Object.assign({},p,{ativ:p.ativ.concat([A('n'+Date.now(),'Nova atividade',p.classif==='Billable',p.inicio,p.fim,0,null,0)])});});},
+showBase:isDet&&st.tab==='baseline',kpi:{vig:vig?'v'+vig.v:'—',base:vig?base+' h':'—',plan:plan+' h',desv:dv==null?'—':(dv>0?'+':'')+dv.toFixed(1)+'%',desvStyle:dStyle(dv)},
+cmp:cmp,hist:hist,noHist:!hist.length,nextV:nv,freezing:st.freezing,notFreezing:!st.freezing,
+freezeTitle:vig?'Nova versão da linha de base':'Linha de base inicial',freezeBtn:vig?'Criar '+nv:'Criar linha de base v1',
+startFreeze:function(){s.setState({freezing:true,motivo:'',err:''});},cancelFreeze:function(){s.setState({freezing:false,err:''});},
+motivo:st.motivo,setMotivo:function(e){s.setState({motivo:e.target.value});},
+doFreeze:function(){if(!st.motivo.trim())return s.setState({err:'Informe o motivo da nova linha de base.'});if(!f.ativ.length)return s.setState({err:'Cadastre ao menos uma atividade.'});
+s.patch(function(p){var t=0;var at=p.ativ.map(function(a){t+=num(a.plan);return Object.assign({},a,{base:num(a.plan),baseIni:a.inicio,baseFim:a.fim});});
+return Object.assign({},p,{ativ:at,baselines:p.baselines.map(function(b){return Object.assign({},b,{status:'Substituída'});}).concat([{v:p.baselines.length+1,data:'09/12/2026',horas:t,autor:'Rafael Lima',motivo:st.motivo.trim(),status:'Vigente'}])});});
+s.setState({freezing:false,err:''});s.note('Linha de base '+nv+' congelada.');}};}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gerente de Projeto — Equipe, aprovações e relatórios</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Figtree,system-ui,sans-serif;color:#4A4250;background:#FAF9FB}
+*{box-sizing:border-box}
+a{color:#8C5BA8;text-decoration:none}a:hover{color:#6B4485}
+h1,h2{font-family:Figtree,sans-serif;margin:0;font-weight:800;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #D6D0DB;background:#fff;color:#4A4250;font:500 14px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.btn.pri{background:#C24A1A;border-color:#C24A1A;color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:#8C5BA8}
+.btn.danger{color:#B91C1C;border-color:#FCA5A5}
+.in{min-height:36px;padding:0 10px;border:1px solid #D6D0DB;border-radius:8px;font:14px Figtree,sans-serif;background:#fff;color:#4A4250;width:100%}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#4A4250}
+.card{background:#fff;border:1px solid #E7E3EA;border-radius:12px}
+.th{display:grid;gap:12px;padding:11px 16px;font-size:12px;font-weight:600;color:#fff;text-transform:uppercase;letter-spacing:.04em;background:#4B4352;border-bottom:1px solid #4B4352}
+.tr{display:grid;gap:12px;padding:10px 16px;align-items:center;font-size:14px;border-bottom:1px solid #EFECF1}
+.chip{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;background:#F4EEF8;color:#6B4485;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:#4A4250;font:500 14px Figtree,sans-serif;background:none;border:0;width:100%;text-align:left;cursor:pointer}
+.nav.on{background:#F4EEF8;color:#8C5BA8}
+.role{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:500;color:#5E5565}
+.role.on{background:#4A4250;color:#fff}.role.on:hover{color:#fff}
+.mut{color:#6F6676;font-size:13px}
+.kpi{font:700 24px Figtree,sans-serif;margin-top:6px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column">
+<div style="height:6px;background:linear-gradient(90deg,#E8622A,#F5AC2E 50%,#8C5BA8)"></div>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 24px;background:#fff;border-bottom:1px solid #E7E3EA">
+<div style="display:flex;align-items:center;gap:10px">
+<strong style="font-family:Figtree,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1">LUZA</strong>
+<span style="font-size:15px;font-weight:600;color:#8C5BA8">Timesheet</span>
+<span class="chip" style="background:#FEF3C7;color:#92400E">Protótipo</span>
+</div>
+<nav aria-label="Ver como perfil" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+<span class="mut" style="margin-right:6px">Ver como</span>
+<a class="role" href="Main.dc.html">Administrador</a>
+<a class="role" href="PMO.dc.html">PMO</a>
+<a class="role on" href="GerenteProjeto.dc.html">Gerente de Projeto</a>
+<a class="role" href="TeamMember.dc.html">Team Member</a>
+<a class="role" href="GerenteRecursos.dc.html">Gerente de Recursos</a>
+</nav>
+<div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:50%;background:#4A4250;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600">BT</span><div style="font-size:13px;line-height:1.3"><div style="font-weight:600">Bruno Tavares</div><div class="mut" style="font-size:12px">Gerente de Projeto</div></div></div>
+</header>
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<aside style="flex:1 1 220px;padding:16px;background:#fff;border-right:1px solid #E7E3EA;display:flex;flex-direction:column;gap:4px">
+<div class="mut" style="padding:8px 12px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Meus projetos</div>
+<sc-for list="{{navItems}}" as="n" hint-placeholder-count="3"><button class="nav {{n.cls}}" onClick="{{n.go}}"><span style="flex:1">{{n.label}}</span><sc-if value="{{n.badge}}" hint-placeholder-val="{{ false }}"><span class="chip" style="background:#FEE2E2;color:#991B1B">{{n.badge}}</span></sc-if></button></sc-for>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:20px">
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" style="padding:10px 14px;border-radius:8px;background:#DCFCE7;color:#166534;font-size:14px;font-weight:500">{{toast}}</div></sc-if>
+
+<sc-if value="{{isEquipe}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div><h1 style="font-size:26px">Atividades e equipe</h1><p class="mut" style="margin:6px 0 0;font-size:14px">Portal de Investimentos · PRJ-0142. Selecione uma atividade e assine os Team Members disponíveis.</p></div>
+<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
+<div class="card" style="flex:1 1 320px;padding:8px;display:flex;flex-direction:column;gap:2px">
+<sc-for list="{{ativs}}" as="a" hint-placeholder-count="5">
+<button class="nav {{a.cls}}" style="flex-direction:column;align-items:stretch;gap:4px" onClick="{{a.pick}}"><span style="display:flex;justify-content:space-between;gap:8px"><span>{{a.nome}}</span><span class="chip" style="{{a.billStyle}}">{{a.billTxt}}</span></span><span class="mut" style="font-weight:400">{{a.periodo}} · {{a.horas}} h · {{a.equipeTxt}}</span></button>
+</sc-for>
+</div>
+<div style="flex:2 1 460px;display:flex;flex-direction:column;gap:20px">
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h2 style="font-size:17px">{{sel.nome}}</h2><span class="mut">{{sel.periodo}} · estimativa {{sel.horas}} h · equipe assinada: {{sel.assinadoH}} h/semana</span></div>
+<div style="font-weight:600;font-size:14px">Team Members assinados</div>
+<sc-for list="{{assigned}}" as="m" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #E7E3EA;border-radius:8px;flex-wrap:wrap"><span style="width:32px;height:32px;border-radius:50%;background:#F4EEF8;color:#6B4485;display:grid;place-items:center;font-size:12px;font-weight:600">{{m.ini}}</span><div style="flex:1 1 200px"><div style="font-weight:600;font-size:14px">{{m.nome}}</div><div class="mut">{{m.periodo}} · {{m.hsem}} h/semana</div></div><button class="btn danger" onClick="{{m.remove}}">Remover</button></div>
+</sc-for>
+<sc-if value="{{noAssigned}}" hint-placeholder-val="{{ false }}"><div class="mut">Nenhum Team Member assinado nesta atividade.</div></sc-if>
+</div>
+<sc-if value="{{assigning}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px;border-color:#E8622A">
+<h2 style="font-size:17px">Assinar {{cand.nome}}</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px">
+<label class="lbl">Início<input class="in" type="date" value="{{form.ini}}" onChange="{{setIni}}"></label>
+<label class="lbl">Término<input class="in" type="date" value="{{form.fim}}" onChange="{{setFim}}"></label>
+<label class="lbl">Dedicação (h/semana)<input class="in" value="{{form.hsem}}" onChange="{{setHsem}}"></label>
+</div>
+<div style="{{cand.alertStyle}}">{{cand.alertTxt}}</div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onClick="{{cancelAssign}}">Cancelar</button><button class="btn pri" onClick="{{confirmAssign}}">Confirmar assinatura</button></div>
+</div>
+</sc-if>
+<div class="card" style="overflow-x:auto"><div style="min-width:620px">
+<div style="padding:14px 16px;border-bottom:1px solid #E7E3EA"><h2 style="font-size:17px">Profissionais disponíveis</h2><div class="mut">Capacidade livre nas próximas 4 semanas, considerando calendário, ausências e outras alocações.</div></div>
+<div class="th" style="grid-template-columns:1.6fr 70px 1.6fr 110px 110px"><span>Profissional</span><span>Vínculo</span><span>Ocupação atual</span><span>Livre/semana</span><span></span></div>
+<sc-for list="{{cands}}" as="c" hint-placeholder-count="5">
+<div class="tr" style="grid-template-columns:1.6fr 70px 1.6fr 110px 110px"><div><div style="font-weight:600">{{c.nome}}</div><div class="mut">{{c.papel}}</div></div><span>{{c.vinculo}}</span>
+<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:8px;border-radius:4px;background:#E7E3EA;overflow:hidden"><div style="{{c.bar}}"></div></div><span class="mut" style="width:42px;text-align:right">{{c.occ}}%</span></div>
+<span style="font-weight:600;{{c.freeStyle}}">{{c.free}} h</span><button class="btn" onClick="{{c.assign}}">Assinar</button></div>
+</sc-for>
+</div></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isAprov}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h1 style="font-size:26px">Aprovações</h1><p class="mut" style="margin:6px 0 0;font-size:14px">Apontamentos aguardando aprovação. Toda reprovação exige justificativa.</p></div>
+<button class="btn pri" onClick="{{approveSel}}">Aprovar selecionados ({{selCount}})</button></div>
+<div class="card" style="overflow-x:auto"><div style="min-width:900px">
+<div class="th" style="grid-template-columns:40px 1.3fr 1fr 1.5fr 70px 1.8fr 190px"><span></span><span>Team Member</span><span>Semana</span><span>Atividade</span><span>Horas</span><span>Comentário</span><span></span></div>
+<sc-for list="{{pend}}" as="p" hint-placeholder-count="4">
+<div style="border-bottom:1px solid #EFECF1">
+<div class="tr" style="grid-template-columns:40px 1.3fr 1fr 1.5fr 70px 1.8fr 190px;border:0">
+<input type="checkbox" checked="{{p.checked}}" onChange="{{p.toggle}}" aria-label="Selecionar apontamento" style="width:18px;height:18px;accent-color:#8C5BA8">
+<span style="font-weight:600">{{p.nome}}</span><span>{{p.semana}}</span><span>{{p.ativ}}</span><span>{{p.horas}}</span><span class="mut" style="color:#4A4250">{{p.coment}}</span>
+<div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn" onClick="{{p.approve}}">Aprovar</button><button class="btn danger" onClick="{{p.startRej}}">Reprovar</button></div>
+</div>
+<sc-if value="{{p.rejecting}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:8px;padding:0 16px 12px 68px;flex-wrap:wrap;align-items:flex-end"><label class="lbl" style="flex:1 1 300px">Justificativa da reprovação *<input class="in" value="{{rejTxt}}" onChange="{{setRej}}" placeholder="Ex.: horas acima do combinado para a tarefa"></label><button class="btn danger" onClick="{{p.reject}}">Confirmar reprovação</button></div>
+<sc-if value="{{rejErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin:0 16px 12px 68px;color:#991B1B;font-size:13px">{{rejErr}}</div></sc-if>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{noPend}}" hint-placeholder-val="{{ false }}"><div class="mut" style="padding:24px 16px">Nada pendente. Bom trabalho.</div></sc-if>
+</div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isRel}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h1 style="font-size:26px">Relatório de apontamentos</h1><p class="mut" style="margin:6px 0 0;font-size:14px">Horas apontadas por Team Member e atividade, com status de aprovação.</p></div>
+<div style="display:flex;gap:8px"><button class="btn" onClick="{{exportCsv}}">Exportar CSV</button><button class="btn" onClick="{{exportXls}}">Exportar Excel</button></div></div>
+<div class="card" style="padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px">
+<label class="lbl">Período<select class="in" value="{{rf.periodo}}" onChange="{{setPeriodo}}"><option>Dezembro/2026</option><option>Novembro/2026</option><option>Últimas 4 semanas</option></select></label>
+<label class="lbl">Projeto<select class="in"><option>Portal de Investimentos</option><option>Todos os meus projetos</option></select></label>
+<label class="lbl">Team Member<select class="in" value="{{rf.membro}}" onChange="{{setMembro}}"><option value="">Todos</option><option>Camila Rocha</option><option>Diego Martins</option><option>Ana Ribeiro</option><option>Pedro Alves</option></select></label>
+<label class="lbl">Status<select class="in" value="{{rf.status}}" onChange="{{setStatus}}"><option value="">Todos</option><option>Aprovado</option><option>Aguardando aprovação</option><option>Reprovado</option><option>Rascunho</option></select></label>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px">
+<div class="card" style="padding:16px"><div class="mut">Horas apontadas</div><div class="kpi">{{tot.ap}} h</div></div>
+<div class="card" style="padding:16px"><div class="mut">Aprovadas</div><div class="kpi">{{tot.aprov}} h</div></div>
+<div class="card" style="padding:16px"><div class="mut">Pendentes de aprovação</div><div class="kpi" style="color:#B45309">{{tot.pend}} h</div></div>
+<div class="card" style="padding:16px"><div class="mut">Billable</div><div class="kpi">{{tot.bill}}</div></div>
+</div>
+<div class="card" style="overflow-x:auto"><div style="min-width:820px">
+<div class="th" style="grid-template-columns:1.3fr 1.6fr 90px 90px 90px 160px"><span>Team Member</span><span>Atividade</span><span style="text-align:right">Apontado</span><span style="text-align:right">Aprovado</span><span style="text-align:right">Billable</span><span>Status</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><div class="tr" style="grid-template-columns:1.3fr 1.6fr 90px 90px 90px 160px"><span style="font-weight:600">{{r.nome}}</span><span>{{r.ativ}}</span><span style="text-align:right">{{r.ap}}</span><span style="text-align:right">{{r.aprov}}</span><span style="text-align:right">{{r.bill}}</span><span><span class="chip" style="{{r.style}}">{{r.status}}</span></span></div></sc-for>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><div class="mut" style="padding:24px 16px">Nenhum apontamento com esses filtros.</div></sc-if>
+</div></div>
+</div>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+var PEOPLE=[{id:5,nome:'Camila Rocha',vinculo:'PJ',papel:'Dev backend sênior',occ:60},{id:6,nome:'Diego Martins',vinculo:'CLT',papel:'Dev frontend pleno',occ:50},{id:9,nome:'Ana Ribeiro',vinculo:'CLT',papel:'QA',occ:20},{id:10,nome:'Pedro Alves',vinculo:'PJ',papel:'Dev backend pleno',occ:100},{id:11,nome:'Sofia Mendes',vinculo:'CLT',papel:'Analista de negócios',occ:75},{id:12,nome:'Lucas Moreira',vinculo:'PJ',papel:'Dev frontend sênior',occ:0}];
+var ATIV=[{id:'a2',nome:'Desenvolvimento backend',bill:true,ini:'2026-10-01',fim:'2027-02-15',horas:1900},{id:'a3',nome:'Desenvolvimento frontend',bill:true,ini:'2026-10-01',fim:'2027-02-15',horas:1500},{id:'a4',nome:'Testes integrados',bill:true,ini:'2026-12-10',fim:'2027-03-15',horas:700},{id:'a5',nome:'Gestão do projeto',bill:false,ini:'2026-09-01',fim:'2027-03-31',horas:380},{id:'a1',nome:'Discovery e especificação',bill:true,ini:'2026-09-01',fim:'2026-09-30',horas:320}];
+var REP=[['Camila Rocha','Desenvolvimento backend',96,80,true,'Aprovado'],['Camila Rocha','Testes integrados',6,0,true,'Aguardando aprovação'],['Diego Martins','Desenvolvimento frontend',88,72,true,'Aprovado'],['Diego Martins','Desenvolvimento frontend',8,0,true,'Reprovado'],['Ana Ribeiro','Testes integrados',12,0,true,'Rascunho'],['Pedro Alves','Desenvolvimento backend',64,64,true,'Aprovado'],['Bruno Tavares','Gestão do projeto',30,30,false,'Aprovado']];
+var STY={'Aprovado':'background:#DCFCE7;color:#166534','Aguardando aprovação':'background:#FEF3C7;color:#92400E','Reprovado':'background:#FEE2E2;color:#991B1B','Rascunho':'background:#F1EEF3;color:#5E5565'};
+function br(d){var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0].slice(2);}
+class Component extends DCLogic {
+constructor(props){super(props);this.state={scr:'equipe',selA:'a2',cand:null,form:{ini:'',fim:'',hsem:'20'},toast:'',rej:null,rejTxt:'',rejErr:'',checked:{},rf:{periodo:'Dezembro/2026',membro:'',status:''},
+asg:{a2:[{uid:5,ini:'2026-10-01',fim:'2027-02-15',hsem:24},{uid:10,ini:'2026-10-01',fim:'2027-02-15',hsem:20}],a3:[{uid:6,ini:'2026-10-01',fim:'2027-02-15',hsem:20}],a4:[{uid:5,ini:'2026-12-10',fim:'2027-03-15',hsem:16}],a5:[],a1:[]},
+pend:[{id:1,nome:'Camila Rocha',semana:'30/11 – 04/12',ativ:'Desenvolvimento backend',horas:'24:00',coment:'API de carteira e testes unitários'},{id:2,nome:'Diego Martins',semana:'30/11 – 04/12',ativ:'Desenvolvimento frontend',horas:'20:30',coment:'Tela de extrato e ajustes de acessibilidade'},{id:3,nome:'Pedro Alves',semana:'30/11 – 04/12',ativ:'Desenvolvimento backend',horas:'22:00',coment:'Integração com custódia'},{id:4,nome:'Camila Rocha',semana:'30/11 – 04/12',ativ:'Testes integrados',horas:'06:00',coment:'Preparação de massa de dados'}]};}
+note(t){var s=this;this.setState({toast:t});clearTimeout(this._t);this._t=setTimeout(function(){s.setState({toast:''});},2600);}
+decide(ids,msg){this.setState(function(st){var c=Object.assign({},st.checked);ids.forEach(function(i){delete c[i];});return {pend:st.pend.filter(function(p){return ids.indexOf(p.id)<0;}),checked:c,rej:null,rejTxt:'',rejErr:''};});this.note(msg);}
+renderVals(){var s=this,st=this.state;var who={};PEOPLE.forEach(function(p){who[p.id]=p;});
+var nav=[['equipe','Atividades e equipe',''],['aprov','Aprovações',st.pend.length?String(st.pend.length):''],['rel','Relatórios','']].map(function(n){return {label:n[1],badge:n[2],cls:st.scr===n[0]?'on':'',go:function(){s.setState({scr:n[0]});}};});
+var sumH=function(id){return (st.asg[id]||[]).reduce(function(t,a){return t+a.hsem;},0);};
+var ativs=ATIV.map(function(a){var n=(st.asg[a.id]||[]).length;return {nome:a.nome,periodo:br(a.ini)+' – '+br(a.fim),horas:a.horas,billTxt:a.bill?'Billable':'Non-billable',billStyle:a.bill?'background:#FDEEE7;color:#9A3B12':'background:#F1EEF3;color:#5E5565',equipeTxt:n?n+' assinado(s)':'sem equipe',cls:a.id===st.selA?'on':'',pick:function(){s.setState({selA:a.id,cand:null});}};});
+var A=ATIV.filter(function(a){return a.id===st.selA;})[0];var list=st.asg[A.id]||[];
+var assigned=list.map(function(x){var p=who[x.uid];return {nome:p.nome,ini:p.nome.split(' ').map(function(w){return w[0];}).join(''),periodo:br(x.ini)+' – '+br(x.fim),hsem:x.hsem,remove:function(){s.setState(function(z){var n=Object.assign({},z.asg);n[A.id]=n[A.id].filter(function(y){return y.uid!==x.uid;});return {asg:n};});s.note(p.nome+' removido(a) da atividade.');}};});
+var extra=function(uid){var t=0;Object.keys(st.asg).forEach(function(k){st.asg[k].forEach(function(x){if(x.uid===uid&&!(k==='a2'||k==='a3'||k==='a4'))t+=x.hsem;});});return t;};
+var cands=PEOPLE.filter(function(p){return !list.some(function(x){return x.uid===p.id;});}).map(function(p){var free=Math.max(0,Math.round(40*(100-p.occ)/100));
+return {nome:p.nome,papel:p.papel,vinculo:p.vinculo,occ:p.occ,free:free,freeStyle:free===0?'color:#B91C1C':free<12?'color:#B45309':'color:#166534',
+bar:'height:100%;width:'+p.occ+'%;background:'+(p.occ>=100?'#B91C1C':p.occ>=75?'#D97706':'#8C5BA8'),
+assign:function(){s.setState({cand:p.id,form:{ini:A.ini<'2026-12-14'?'2026-12-14':A.ini,fim:A.fim,hsem:String(Math.min(free||8,20))}});}};});
+var cp=st.cand?PEOPLE.filter(function(p){return p.id===st.cand;})[0]:null;var cand={nome:'',alertTxt:'',alertStyle:''};
+if(cp){var free=Math.round(40*(100-cp.occ)/100);var h=parseFloat(st.form.hsem)||0;var over=h>free;
+cand={nome:cp.nome,alertTxt:over?'Atenção: '+cp.nome+' tem '+free+' h livres por semana. Esta assinatura gera sobrealocação de '+(h-free)+' h/semana.':'Ocupação após a assinatura: '+Math.round(cp.occ+h/40*100)+'%.',alertStyle:'padding:10px 12px;border-radius:8px;font-size:14px;'+(over?'background:#FEF3C7;color:#92400E':'background:#F4EEF8;color:#9A3B12')};}
+var setF=function(k){return function(e){var v=e.target.value;s.setState(function(z){var f=Object.assign({},z.form);f[k]=v;return {form:f};});};};
+var pend=st.pend.map(function(p){return {nome:p.nome,semana:p.semana,ativ:p.ativ,horas:p.horas,coment:p.coment,checked:!!st.checked[p.id],rejecting:st.rej===p.id,
+toggle:function(){s.setState(function(z){var c=Object.assign({},z.checked);c[p.id]=!c[p.id];return {checked:c};});},
+approve:function(){s.decide([p.id],'Apontamento de '+p.nome+' aprovado.');},startRej:function(){s.setState({rej:p.id,rejTxt:'',rejErr:''});},
+reject:function(){if(!st.rejTxt.trim())return s.setState({rejErr:'A justificativa é obrigatória.'});s.decide([p.id],'Apontamento reprovado. '+p.nome+' foi notificado(a) com a justificativa.');}};});
+var selIds=Object.keys(st.checked).filter(function(k){return st.checked[k];}).map(Number);
+var rows=REP.filter(function(r){return (!st.rf.membro||r[0]===st.rf.membro)&&(!st.rf.status||r[5]===st.rf.status);});
+var t={ap:0,aprov:0,pend:0,b:0};rows.forEach(function(r){t.ap+=r[2];t.aprov+=r[3];if(r[5]==='Aguardando aprovação')t.pend+=r[2];if(r[4])t.b+=r[2];});
+var setR=function(k){return function(e){var v=e.target.value;s.setState(function(z){var f=Object.assign({},z.rf);f[k]=v;return {rf:f};});};};
+return {navItems:nav,toast:st.toast,isEquipe:st.scr==='equipe',isAprov:st.scr==='aprov',isRel:st.scr==='rel',
+ativs:ativs,sel:{nome:A.nome,periodo:br(A.ini)+' – '+br(A.fim),horas:A.horas,assinadoH:sumH(A.id)},assigned:assigned,noAssigned:!assigned.length,cands:cands,
+assigning:!!cp,cand:cand,form:st.form,setIni:setF('ini'),setFim:setF('fim'),setHsem:setF('hsem'),cancelAssign:function(){s.setState({cand:null});},
+confirmAssign:function(){var h=parseFloat(st.form.hsem)||0;if(!h)return;s.setState(function(z){var n=Object.assign({},z.asg);n[A.id]=(n[A.id]||[]).concat([{uid:cp.id,ini:z.form.ini,fim:z.form.fim,hsem:h}]);return {asg:n,cand:null};});s.note(cp.nome+' assinado(a) em “'+A.nome+'”. A atividade já aparece no timesheet dele(a).');},
+pend:pend,noPend:!pend.length,selCount:selIds.length,rejTxt:st.rejTxt,rejErr:st.rejErr,setRej:function(e){s.setState({rejTxt:e.target.value});},
+approveSel:function(){if(selIds.length)s.decide(selIds,selIds.length+' apontamento(s) aprovado(s) em lote.');},
+rf:st.rf,setPeriodo:setR('periodo'),setMembro:setR('membro'),setStatus:setR('status'),
+rows:rows.map(function(r){return {nome:r[0],ativ:r[1],ap:r[2]+' h',aprov:r[3]+' h',bill:r[4]?'Sim':'Não',status:r[5],style:STY[r[5]]};}),noRows:!rows.length,
+tot:{ap:t.ap,aprov:t.aprov,pend:t.pend,bill:t.ap?Math.round(t.b/t.ap*100)+'%':'—'},
+exportCsv:function(){s.note('Exportação CSV gerada com '+rows.length+' linhas.');},exportXls:function(){s.note('Exportação Excel gerada com '+rows.length+' linhas.');}};}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Administrador — Usuários, grupos e perfis</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Figtree,system-ui,sans-serif;color:#4A4250;background:#FAF9FB}
+*{box-sizing:border-box}
+a{color:#8C5BA8;text-decoration:none}a:hover{color:#6B4485}
+h1,h2{font-family:Figtree,sans-serif;margin:0;font-weight:800;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #D6D0DB;background:#fff;color:#4A4250;font:500 14px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.btn.pri{background:#C24A1A;border-color:#C24A1A;color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:#8C5BA8}
+.in{min-height:36px;padding:0 10px;border:1px solid #D6D0DB;border-radius:8px;font:14px Figtree,sans-serif;background:#fff;color:#4A4250;width:100%}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#4A4250}
+.card{background:#fff;border:1px solid #E7E3EA;border-radius:12px}
+.th{display:grid;gap:12px;padding:11px 16px;font-size:12px;font-weight:600;color:#fff;text-transform:uppercase;letter-spacing:.04em;background:#4B4352;border-bottom:1px solid #4B4352}
+.tr{display:grid;gap:12px;padding:10px 16px;align-items:center;font-size:14px;border-bottom:1px solid #EFECF1}
+.chip{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;background:#F4EEF8;color:#6B4485;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:#4A4250;font:500 14px Figtree,sans-serif;background:none;border:0;width:100%;text-align:left;cursor:pointer}
+.nav.on{background:#F4EEF8;color:#8C5BA8}
+.role{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:500;color:#5E5565}
+.role.on{background:#4A4250;color:#fff}.role.on:hover{color:#fff}
+.mut{color:#6F6676;font-size:13px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column">
+<div style="height:6px;background:linear-gradient(90deg,#E8622A,#F5AC2E 50%,#8C5BA8)"></div>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 24px;background:#fff;border-bottom:1px solid #E7E3EA">
+<div style="display:flex;align-items:center;gap:10px">
+<strong style="font-family:Figtree,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1">LUZA</strong>
+<span style="font-size:15px;font-weight:600;color:#8C5BA8">Timesheet</span>
+<span class="chip" style="background:#FEF3C7;color:#92400E">Protótipo</span>
+</div>
+<nav aria-label="Ver como perfil" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+<span class="mut" style="margin-right:6px">Ver como</span>
+<a class="role on" href="Main.dc.html">Administrador</a>
+<a class="role" href="PMO.dc.html">PMO</a>
+<a class="role" href="GerenteProjeto.dc.html">Gerente de Projeto</a>
+<a class="role" href="TeamMember.dc.html">Team Member</a>
+<a class="role" href="GerenteRecursos.dc.html">Gerente de Recursos</a>
+</nav>
+<div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:50%;background:#4A4250;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600">MC</span><div style="font-size:13px;line-height:1.3"><div style="font-weight:600">Mariana Costa</div><div class="mut" style="font-size:12px">Administradora</div></div></div>
+</header>
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<aside style="flex:1 1 220px;padding:16px;background:#fff;border-right:1px solid #E7E3EA;display:flex;flex-direction:column;gap:4px">
+<div class="mut" style="padding:8px 12px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Administração</div>
+<sc-for list="{{navItems}}" as="n" hint-placeholder-count="4">
+<button class="nav {{n.cls}}" onClick="{{n.go}}">{{n.label}}</button>
+</sc-for>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:20px">
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding:10px 14px;border-radius:8px;background:#DCFCE7;color:#166534;font-size:14px;font-weight:500">{{toast}}</div>
+</sc-if>
+
+<sc-if value="{{isUsuarios}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div><h1 style="font-size:26px">Usuários</h1><p class="mut" style="margin:6px 0 0;font-size:14px">Crie usuários, atribua perfis e associe-os a grupos. Autenticação via SSO corporativo.</p></div>
+<button class="btn pri" onClick="{{openNew}}">+ Novo usuário</button>
+</div>
+<div class="card">
+<div style="display:flex;gap:12px;padding:14px 16px;flex-wrap:wrap;border-bottom:1px solid #E7E3EA">
+<label class="lbl" style="flex:1 1 260px">Buscar<input class="in" type="search" placeholder="Nome ou e-mail" value="{{q}}" onChange="{{setQ}}"></label>
+<label class="lbl" style="flex:0 1 220px">Perfil
+<select class="in" value="{{fPerfil}}" onChange="{{setFPerfil}}"><option value="">Todos</option><option>Administrador</option><option>PMO</option><option>Gerente de Projeto</option><option>Team Member</option><option>Gerente de Recursos</option></select></label>
+</div>
+<div style="overflow-x:auto"><div style="min-width:920px">
+<div class="th" style="grid-template-columns:2.2fr 70px 1.7fr 1.6fr 80px 70px"><span>Usuário</span><span>Vínculo</span><span>Perfis</span><span>Grupos</span><span>Status</span><span></span></div>
+<sc-for list="{{users}}" as="u" hint-placeholder-count="6">
+<div class="tr" style="grid-template-columns:2.2fr 70px 1.7fr 1.6fr 80px 70px">
+<div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="width:32px;height:32px;flex:none;border-radius:50%;background:#F4EEF8;color:#6B4485;display:grid;place-items:center;font-size:12px;font-weight:600">{{u.ini}}</span><div style="min-width:0"><div style="font-weight:600">{{u.nome}}</div><div class="mut" style="font-size:12px">{{u.email}}</div></div></div>
+<span><span class="chip" style="{{u.vincStyle}}">{{u.vinculo}}</span></span>
+<div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{u.perfis}}" as="p"><span class="chip">{{p}}</span></sc-for></div>
+<span class="mut" style="font-size:13px;color:#4A4250">{{u.gruposTxt}}</span>
+<span><span class="chip" style="{{u.statusStyle}}">{{u.status}}</span></span>
+<button class="btn ghost" onClick="{{u.edit}}">Editar</button>
+</div>
+</sc-for>
+<sc-if value="{{noUsers}}" hint-placeholder-val="{{ false }}"><div class="mut" style="padding:24px 16px">Nenhum usuário encontrado com esses filtros.</div></sc-if>
+</div></div>
+<div class="mut" style="padding:12px 16px">{{countTxt}}</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isGrupos}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div><h1 style="font-size:26px">Grupos e hierarquia</h1><p class="mut" style="margin:6px 0 0;font-size:14px">Organize empresa, diretorias, unidades de negócio e equipes. Selecione um grupo para editar.</p></div>
+<button class="btn pri" onClick="{{addChild}}">+ Subgrupo em “{{sel.nome}}”</button>
+</div>
+<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
+<div class="card" style="flex:1 1 300px;padding:8px">
+<sc-for list="{{tree}}" as="g" hint-placeholder-count="7">
+<button class="nav {{g.cls}}" style="{{g.pad}}" onClick="{{g.pick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg><span style="flex:1">{{g.nome}}</span><span class="mut" style="font-size:12px">{{g.tipo}} · {{g.count}}</span></button>
+</sc-for>
+</div>
+<div class="card" style="flex:2 1 420px;padding:20px;display:flex;flex-direction:column;gap:18px">
+<div class="mut">{{selPath}}</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px">
+<label class="lbl">Nome do grupo<input class="in" value="{{sel.nome}}" onChange="{{setGNome}}"></label>
+<label class="lbl">Tipo<select class="in" value="{{sel.tipo}}" onChange="{{setGTipo}}"><option>Empresa</option><option>Diretoria</option><option>Unidade de negócio</option><option>Equipe</option></select></label>
+</div>
+<div class="lbl">Grupo pai (define a posição na hierarquia)
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{parentOpts}}" as="o" hint-placeholder-count="4"><button class="btn" style="{{o.style}}" onClick="{{o.pick}}">{{o.nome}}</button></sc-for>
+</div>
+<span class="mut" style="font-weight:400">Grupos descendentes não aparecem como opção, para evitar ciclos.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font-weight:600;font-size:14px">Membros ({{membersCount}})</div>
+<sc-for list="{{members}}" as="m" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #E7E3EA;border-radius:8px"><span style="font-size:14px">{{m.nome}} <span class="mut">· {{m.perfisTxt}}</span></span><button class="btn ghost" style="color:#B91C1C" onClick="{{m.remove}}">Remover</button></div>
+</sc-for>
+<sc-if value="{{noMembers}}" hint-placeholder-val="{{ false }}"><div class="mut">Nenhum membro direto.</div></sc-if>
+<div class="mut" style="margin-top:6px">Adicionar ao grupo:</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{nonMembers}}" as="m" hint-placeholder-count="3"><button class="btn" onClick="{{m.add}}">+ {{m.nome}}</button></sc-for></div>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isPerfis}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div><h1 style="font-size:26px">Perfis e permissões</h1><p class="mut" style="margin:6px 0 0;font-size:14px">Matriz RBAC. Marque o que cada perfil pode fazer; as mudanças ficam registradas na trilha de auditoria.</p></div>
+<div class="card" style="overflow-x:auto"><div style="min-width:900px">
+<div class="th" style="grid-template-columns:2.4fr repeat(5,1fr)"><span>Permissão</span><sc-for list="{{roles}}" as="r"><span style="text-align:center">{{r.nome}}<br><span style="font-weight:400;text-transform:none">{{r.count}} usuário(s)</span></span></sc-for></div>
+<sc-for list="{{permRows}}" as="p" hint-placeholder-count="10">
+<div class="tr" style="grid-template-columns:2.4fr repeat(5,1fr)"><span>{{p.nome}}</span>
+<sc-for list="{{p.cells}}" as="c"><label style="display:flex;justify-content:center;min-height:36px;align-items:center"><input type="checkbox" checked="{{c.on}}" onChange="{{c.toggle}}" aria-label="{{c.aria}}" style="width:18px;height:18px;accent-color:#8C5BA8"></label></sc-for>
+</div>
+</sc-for>
+</div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isParam}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div><h1 style="font-size:26px">Parâmetros corporativos</h1><p class="mut" style="margin:6px 0 0;font-size:14px">Valores ilustrativos: as regras de jornada, limites e fechamento ainda precisam ser validadas.</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px">
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px"><h2 style="font-size:17px">Jornada e limites</h2>
+<label class="lbl">Jornada padrão (horas/dia)<input class="in" value="{{par.jornada}}" onChange="{{setJornada}}"></label>
+<label class="lbl">Limite diário de apontamento — CLT<input class="in" value="{{par.clt}}" onChange="{{setClt}}"></label>
+<label class="lbl">Limite diário de apontamento — PJ<input class="in" value="{{par.pj}}" onChange="{{setPj}}"></label></div>
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px"><h2 style="font-size:17px">Fechamento de período</h2>
+<label class="lbl">Dia de corte do mês seguinte<input class="in" value="{{par.corte}}" onChange="{{setCorte}}"></label>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span>Período aberto</span><strong>Dezembro/2026</strong></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span>Encerrado até</span><strong>Novembro/2026</strong></div></div>
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:17px">Calendário São Paulo</h2>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span>25/12/2026</span><span>Natal</span></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span>01/01/2027</span><span>Confraternização</span></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span>25/01/2027</span><span>Aniversário de São Paulo</span></div>
+<button class="btn" style="align-self:flex-start">+ Feriado</button></div>
+</div>
+<button class="btn pri" style="align-self:flex-start" onClick="{{saveParam}}">Salvar parâmetros</button>
+</div>
+</sc-if>
+
+</main>
+</div>
+
+<sc-if value="{{drawer}}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;justify-content:flex-end;z-index:10">
+<div role="dialog" aria-label="{{drawerTitle}}" style="width:min(500px,100%);height:100%;overflow-y:auto;background:#fff;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:20px">{{drawerTitle}}</h2><button class="btn ghost" aria-label="Fechar" onClick="{{close}}">✕</button></div>
+<label class="lbl">Nome completo<input class="in" value="{{form.nome}}" onChange="{{fNome}}"></label>
+<label class="lbl">E-mail corporativo<input class="in" type="email" value="{{form.email}}" onChange="{{fEmail}}"></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<label class="lbl">Vínculo<select class="in" value="{{form.vinculo}}" onChange="{{fVinculo}}"><option>CLT</option><option>PJ</option></select></label>
+<label class="lbl">Status<select class="in" value="{{form.status}}" onChange="{{fStatus}}"><option>Ativo</option><option>Inativo</option></select></label>
+</div>
+<label class="lbl">Custo/hora (R$)<input class="in" value="{{form.custo}}" onChange="{{fCusto}}" placeholder="Usado em custo e rentabilidade"></label>
+<fieldset style="border:1px solid #E7E3EA;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px"><legend style="font-size:13px;font-weight:600;padding:0 4px">Perfis</legend>
+<sc-for list="{{roleOpts}}" as="o"><label style="display:flex;gap:10px;align-items:center;font-size:14px;min-height:28px"><input type="checkbox" checked="{{o.on}}" onChange="{{o.toggle}}" style="width:18px;height:18px;accent-color:#8C5BA8">{{o.nome}}</label></sc-for>
+</fieldset>
+<fieldset style="border:1px solid #E7E3EA;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px"><legend style="font-size:13px;font-weight:600;padding:0 4px">Grupos</legend>
+<sc-for list="{{groupOpts}}" as="o"><label style="{{o.pad}}"><input type="checkbox" checked="{{o.on}}" onChange="{{o.toggle}}" style="width:18px;height:18px;accent-color:#8C5BA8">{{o.nome}} <span class="mut">{{o.tipo}}</span></label></sc-for>
+</fieldset>
+<sc-if value="{{form.err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:10px 12px;border-radius:8px;background:#FEE2E2;color:#991B1B;font-size:14px">{{form.err}}</div></sc-if>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:auto;padding-top:8px"><button class="btn" onClick="{{close}}">Cancelar</button><button class="btn pri" onClick="{{save}}">Salvar usuário</button></div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+var ROLES=['Administrador','PMO','Gerente de Projeto','Team Member','Gerente de Recursos'];
+var PERMS=[['Gerenciar usuários e perfis',[0]],['Gerenciar grupos e hierarquia',[0]],['Configurar parâmetros e calendários',[0]],['Cadastrar clientes e contratos',[0,1]],['Criar e editar projetos',[0,1]],['Criar linha de base',[1]],['Criar atividades e estimativas',[1,2]],['Assinar Team Members em atividades',[2]],['Apontar horas',[3]],['Aprovar ou reprovar apontamentos',[2]],['Reabrir apontamento aprovado',[0,2]],['Relatórios de apontamento do projeto',[1,2]],['Relatórios de disponibilidade de recursos',[1,4]]];
+class Component extends DCLogic {
+constructor(props){super(props);var p={};PERMS.forEach(function(x,i){ROLES.forEach(function(r,j){p[i+'|'+j]=x[1].indexOf(j)>=0;});});
+this.state={scr:'usuarios',q:'',fPerfil:'',drawer:false,editId:null,form:this.blank(),toast:'',perms:p,selG:'g4',par:{jornada:'8',clt:'10',pj:'12',corte:'5'},
+groups:[{id:'g1',nome:'Empresa',pai:'',tipo:'Empresa'},{id:'g2',nome:'Diretoria de Tecnologia',pai:'g1',tipo:'Diretoria'},{id:'g3',nome:'PMO Corporativo',pai:'g1',tipo:'Diretoria'},{id:'g4',nome:'Delivery Financeiro',pai:'g2',tipo:'Unidade de negócio'},{id:'g5',nome:'Squad Pagamentos',pai:'g4',tipo:'Equipe'},{id:'g6',nome:'Squad Dados',pai:'g4',tipo:'Equipe'},{id:'g7',nome:'Delivery Varejo',pai:'g2',tipo:'Unidade de negócio'}],
+users:[{id:1,nome:'Mariana Costa',email:'mariana.costa@empresa.com.br',vinculo:'CLT',status:'Ativo',custo:'',perfis:['Administrador'],grupos:['g2']},{id:2,nome:'Rafael Lima',email:'rafael.lima@empresa.com.br',vinculo:'PJ',status:'Ativo',custo:'',perfis:['PMO'],grupos:['g3']},{id:3,nome:'Bruno Tavares',email:'bruno.tavares@empresa.com.br',vinculo:'CLT',status:'Ativo',custo:'',perfis:['Gerente de Projeto'],grupos:['g4']},{id:4,nome:'Juliana Prado',email:'juliana.prado@empresa.com.br',vinculo:'CLT',status:'Ativo',custo:'',perfis:['Gerente de Recursos'],grupos:['g2']},{id:5,nome:'Camila Rocha',email:'camila.rocha@empresa.com.br',vinculo:'PJ',status:'Ativo',custo:'',perfis:['Team Member'],grupos:['g5']},{id:6,nome:'Diego Martins',email:'diego.martins@empresa.com.br',vinculo:'CLT',status:'Ativo',custo:'',perfis:['Team Member'],grupos:['g5']},{id:7,nome:'Larissa Nunes',email:'larissa.nunes@empresa.com.br',vinculo:'CLT',status:'Ativo',custo:'',perfis:['Team Member','Gerente de Projeto'],grupos:['g6']},{id:8,nome:'Tiago Freitas',email:'tiago.freitas@empresa.com.br',vinculo:'PJ',status:'Inativo',custo:'',perfis:['Team Member'],grupos:['g6']}]};}
+blank(){return {nome:'',email:'',vinculo:'CLT',status:'Ativo',custo:'',perfis:['Team Member'],grupos:[],err:''};}
+note(t){var s=this;this.setState({toast:t});clearTimeout(this._t);this._t=setTimeout(function(){s.setState({toast:''});},2600);}
+setF(k){var s=this;return function(e){var v=e.target.value;s.setState(function(st){var f=Object.assign({},st.form);f[k]=v;return {form:f};});};}
+togF(k,v){var s=this;return function(){s.setState(function(st){var f=Object.assign({},st.form);var a=f[k].slice();var i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);f[k]=a;return {form:f};});};}
+setG(k,v){this.setState(function(st){return {groups:st.groups.map(function(g){if(g.id!==st.selG)return g;var n=Object.assign({},g);n[k]=v;return n;})};});}
+desc(id){var gs=this.state.groups,out=[id],i=0;while(i<out.length){var c=out[i++];gs.forEach(function(g){if(g.pai===c)out.push(g.id);});}return out;}
+save(){var f=this.state.form,s=this;
+if(!f.nome.trim())return this.setState({form:Object.assign({},f,{err:'Informe o nome completo.'})});
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email))return this.setState({form:Object.assign({},f,{err:'Informe um e-mail válido.'})});
+if(this.state.users.some(function(u){return u.email===f.email&&u.id!==s.state.editId;}))return this.setState({form:Object.assign({},f,{err:'Já existe um usuário com este e-mail.'})});
+if(!f.perfis.length)return this.setState({form:Object.assign({},f,{err:'Atribua ao menos um perfil.'})});
+var rec={nome:f.nome.trim(),email:f.email.trim(),vinculo:f.vinculo,status:f.status,custo:f.custo,perfis:f.perfis,grupos:f.grupos};
+if(this.state.editId){this.setState(function(st){return {drawer:false,users:st.users.map(function(u){return u.id===st.editId?Object.assign({id:u.id},rec):u;})};});this.note('Usuário atualizado. Alteração registrada na auditoria.');}
+else{this.setState(function(st){return {drawer:false,users:st.users.concat([Object.assign({id:Date.now()},rec)])};});this.note('Usuário criado. Convite enviado via SSO corporativo.');}}
+renderVals(){var s=this,st=this.state,gs=st.groups,gName={};gs.forEach(function(g){gName[g.id]=g.nome;});
+var nav=[['usuarios','Usuários'],['grupos','Grupos e hierarquia'],['perfis','Perfis e permissões'],['param','Parâmetros']].map(function(n){return {label:n[1],cls:st.scr===n[0]?'on':'',go:function(){s.setState({scr:n[0]});}};});
+var q=st.q.toLowerCase();var us=st.users.filter(function(u){return (!q||u.nome.toLowerCase().indexOf(q)>=0||u.email.indexOf(q)>=0)&&(!st.fPerfil||u.perfis.indexOf(st.fPerfil)>=0);}).map(function(u){var ini=u.nome.split(' ').map(function(x){return x[0];}).slice(0,2).join('');
+return {nome:u.nome,email:u.email,ini:ini,vinculo:u.vinculo,perfis:u.perfis,status:u.status,gruposTxt:u.grupos.map(function(g){return gName[g];}).filter(Boolean).join(', ')||'—',
+vincStyle:u.vinculo==='PJ'?'background:#FFEDD5;color:#9A3412':'background:#EEEAF1;color:#4A4250',statusStyle:u.status==='Ativo'?'background:#DCFCE7;color:#166534':'background:#F1EEF3;color:#5E5565',
+edit:function(){s.setState({drawer:true,editId:u.id,form:Object.assign(s.blank(),JSON.parse(JSON.stringify(u)),{err:''})});}};});
+var tree=[];var walk=function(pai,d){gs.filter(function(g){return g.pai===pai;}).forEach(function(g){tree.push({nome:g.nome,tipo:g.tipo,count:st.users.filter(function(u){return u.grupos.indexOf(g.id)>=0;}).length,cls:g.id===st.selG?'on':'',pad:'padding-left:'+(12+d*20)+'px',pick:function(){s.setState({selG:g.id});}});walk(g.id,d+1);});};walk('',0);
+var sel=gs.filter(function(g){return g.id===st.selG;})[0]||gs[0];var path=[],c=sel;while(c){path.unshift(c.nome);c=gs.filter(function(g){return g.id===c.pai;})[0];}
+var ds=this.desc(sel.id);var popts=[{id:'',nome:'Nenhum (raiz)'}].concat(gs.filter(function(g){return ds.indexOf(g.id)<0;})).map(function(g){return {nome:g.nome,style:g.id===sel.pai?'background:#8C5BA8;color:#fff;border-color:#8C5BA8':'',pick:function(){s.setG('pai',g.id);}};});
+var mem=st.users.filter(function(u){return u.grupos.indexOf(sel.id)>=0;});
+var memV=mem.map(function(u){return {nome:u.nome,perfisTxt:u.perfis.join(', '),remove:function(){s.setState(function(x){return {users:x.users.map(function(v){return v.id===u.id?Object.assign({},v,{grupos:v.grupos.filter(function(g){return g!==sel.id;})}):v;})};});}};});
+var non=st.users.filter(function(u){return u.grupos.indexOf(sel.id)<0&&u.status==='Ativo';}).map(function(u){return {nome:u.nome,add:function(){s.setState(function(x){return {users:x.users.map(function(v){return v.id===u.id?Object.assign({},v,{grupos:v.grupos.concat([sel.id])}):v;})};});}};});
+var roles=ROLES.map(function(r){return {nome:r,count:st.users.filter(function(u){return u.perfis.indexOf(r)>=0;}).length};});
+var permRows=PERMS.map(function(p,i){return {nome:p[0],cells:ROLES.map(function(r,j){var k=i+'|'+j;return {on:!!st.perms[k],aria:p[0]+' — '+r,toggle:function(){s.setState(function(x){var n=Object.assign({},x.perms);n[k]=!n[k];return {perms:n};});}};})};});
+var depth={};tree.forEach(function(t,i){});var gOpts=[];var walk2=function(pai,d){gs.filter(function(g){return g.pai===pai;}).forEach(function(g){gOpts.push({nome:g.nome,tipo:g.tipo,on:st.form.grupos.indexOf(g.id)>=0,toggle:s.togF('grupos',g.id),pad:'display:flex;gap:10px;align-items:center;font-size:14px;min-height:28px;padding-left:'+(d*18)+'px'});walk2(g.id,d+1);});};walk2('',0);
+var setP=function(k){return function(e){var v=e.target.value;s.setState(function(x){var n=Object.assign({},x.par);n[k]=v;return {par:n};});};};
+return {navItems:nav,toast:st.toast,isUsuarios:st.scr==='usuarios',isGrupos:st.scr==='grupos',isPerfis:st.scr==='perfis',isParam:st.scr==='param',
+q:st.q,setQ:function(e){s.setState({q:e.target.value});},fPerfil:st.fPerfil,setFPerfil:function(e){s.setState({fPerfil:e.target.value});},
+users:us,noUsers:us.length===0,countTxt:us.length+' de '+st.users.length+' usuários',openNew:function(){s.setState({drawer:true,editId:null,form:s.blank()});},
+tree:tree,sel:sel,selPath:path.join('  ›  '),parentOpts:popts,members:memV,membersCount:mem.length,noMembers:mem.length===0,nonMembers:non,
+setGNome:function(e){s.setG('nome',e.target.value);},setGTipo:function(e){s.setG('tipo',e.target.value);},
+addChild:function(){var id='g'+Date.now();s.setState(function(x){return {groups:x.groups.concat([{id:id,nome:'Novo grupo',pai:x.selG,tipo:'Equipe'}]),selG:id};});},
+roles:roles,permRows:permRows,par:st.par,setJornada:setP('jornada'),setClt:setP('clt'),setPj:setP('pj'),setCorte:setP('corte'),saveParam:function(){s.note('Parâmetros salvos. Alteração registrada na auditoria.');},
+drawer:st.drawer,drawerTitle:st.editId?'Editar usuário':'Novo usuário',form:st.form,close:function(){s.setState({drawer:false});},save:function(){s.save();},
+fNome:this.setF('nome'),fEmail:this.setF('email'),fVinculo:this.setF('vinculo'),fStatus:this.setF('status'),fCusto:this.setF('custo'),
+roleOpts:ROLES.map(function(r){return {nome:r,on:st.form.perfis.indexOf(r)>=0,toggle:s.togF('perfis',r)};}),groupOpts:gOpts};}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Team Member — Minhas atividades e timesheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Figtree,system-ui,sans-serif;color:#4A4250;background:#FAF9FB}
+*{box-sizing:border-box}
+a{color:#8C5BA8;text-decoration:none}a:hover{color:#6B4485}
+h1,h2{font-family:Figtree,sans-serif;margin:0;font-weight:800;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #D6D0DB;background:#fff;color:#4A4250;font:500 14px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.btn.pri{background:#C24A1A;border-color:#C24A1A;color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:#8C5BA8}
+.btn.danger{color:#B91C1C;border-color:#FCA5A5}
+.in{min-height:36px;padding:0 10px;border:1px solid #D6D0DB;border-radius:8px;font:14px Figtree,sans-serif;background:#fff;color:#4A4250;width:100%}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#4A4250}
+.card{background:#fff;border:1px solid #E7E3EA;border-radius:12px}
+.th{display:grid;gap:12px;padding:11px 16px;font-size:12px;font-weight:600;color:#fff;text-transform:uppercase;letter-spacing:.04em;background:#4B4352;border-bottom:1px solid #4B4352}
+.tr{display:grid;gap:12px;padding:10px 16px;align-items:center;font-size:14px;border-bottom:1px solid #EFECF1}
+.chip{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;background:#F4EEF8;color:#6B4485;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:#4A4250;font:500 14px Figtree,sans-serif;background:none;border:0;width:100%;text-align:left;cursor:pointer}
+.nav.on{background:#F4EEF8;color:#8C5BA8}
+.role{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:500;color:#5E5565}
+.role.on{background:#4A4250;color:#fff}.role.on:hover{color:#fff}
+.mut{color:#6F6676;font-size:13px}
+.kpi{font:700 24px Figtree,sans-serif;margin-top:6px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column">
+<div style="height:6px;background:linear-gradient(90deg,#E8622A,#F5AC2E 50%,#8C5BA8)"></div>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 24px;background:#fff;border-bottom:1px solid #E7E3EA">
+<div style="display:flex;align-items:center;gap:10px">
+<strong style="font-family:Figtree,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1">LUZA</strong>
+<span style="font-size:15px;font-weight:600;color:#8C5BA8">Timesheet</span>
+<span class="chip" style="background:#FEF3C7;color:#92400E">Protótipo</span>
+</div>
+<nav aria-label="Ver como perfil" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+<span class="mut" style="margin-right:6px">Ver como</span>
+<a class="role" href="Main.dc.html">Administrador</a>
+<a class="role" href="PMO.dc.html">PMO</a>
+<a class="role" href="GerenteProjeto.dc.html">Gerente de Projeto</a>
+<a class="role on" href="TeamMember.dc.html">Team Member</a>
+<a class="role" href="GerenteRecursos.dc.html">Gerente de Recursos</a>
+</nav>
+<div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:50%;background:#4A4250;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600">CR</span><div style="font-size:13px;line-height:1.3"><div style="font-weight:600">Camila Rocha</div><div class="mut" style="font-size:12px">Team Member · PJ</div></div></div>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;flex:1">
+<aside style="flex:1 1 220px;padding:16px;background:#fff;border-right:1px solid #E7E3EA;display:flex;flex-direction:column;gap:4px">
+<div class="mut" style="padding:8px 12px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Meu trabalho</div>
+<button class="nav {{navTs}}" onClick="{{goTs}}">Timesheet</button>
+<button class="nav {{navAt}}" onClick="{{goAt}}">Minhas atividades</button>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:20px">
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" style="padding:10px 14px;border-radius:8px;background:#DCFCE7;color:#166534;font-size:14px;font-weight:500">{{toast}}</div></sc-if>
+
+<sc-if value="{{isTs}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div><h1 style="font-size:26px">Timesheet</h1><p class="mut" style="margin:6px 0 0;font-size:14px">Você só vê as atividades assinadas para você, dentro do período de cada assinatura.</p></div>
+<div role="tablist" style="display:flex;gap:4px;background:#EFECF1;padding:4px;border-radius:10px">
+<sc-for list="{{views}}" as="v"><button role="tab" class="btn" style="{{v.style}}" onClick="{{v.go}}">{{v.label}}</button></sc-for>
+</div>
+</div>
+
+<div style="display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:#FEE2E2;color:#991B1B;font-size:14px;flex-wrap:wrap">
+<strong>Semana 30/11 – 04/12: 1 apontamento reprovado.</strong><span style="flex:1 1 260px">“Horas em Testes integrados antes do início da assinatura.” — Bruno Tavares</span><button class="btn" onClick="{{fixPrev}}">Corrigir</button>
+</div>
+
+<sc-if value="{{isWeek}}" hint-placeholder-val="{{ true }}">
+<div class="card" style="overflow-x:auto">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #E7E3EA;flex-wrap:wrap">
+<div style="display:flex;align-items:center;gap:10px"><button class="btn" aria-label="Semana anterior">‹</button><strong style="font-size:16px">07 – 13 dez 2026</strong><button class="btn" aria-label="Próxima semana">›</button></div>
+<div style="display:flex;align-items:center;gap:10px"><span class="mut">Status da semana</span><span class="chip" style="{{statusStyle}}">{{status}}</span></div>
+</div>
+<div style="min-width:1120px">
+<div class="th" style="grid-template-columns:2.3fr repeat(7,76px) 76px 1.5fr"><span>Projeto / atividade</span><sc-for list="{{days}}" as="d"><span style="text-align:center;{{d.hStyle}}">{{d.lbl}}</span></sc-for><span style="text-align:right">Total</span><span>Comentário</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div class="tr" style="grid-template-columns:2.3fr repeat(7,76px) 76px 1.5fr">
+<div><div class="mut" style="font-size:12px">{{r.proj}}</div><div style="font-weight:600">{{r.ativ}}</div><div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap"><span class="chip" style="{{r.billStyle}}">{{r.billTxt}}</span><span class="mut" style="font-size:12px">{{r.vig}}</span></div></div>
+<sc-for list="{{r.cells}}" as="c"><input class="in" style="{{c.style}}" value="{{c.v}}" onChange="{{c.set}}" disabled="{{c.off}}" placeholder="{{c.ph}}" aria-label="{{c.aria}}" title="{{c.title}}"></sc-for>
+<span style="text-align:right;font-weight:700">{{r.total}}</span>
+<input class="in" value="{{r.coment}}" onChange="{{r.setComent}}" disabled="{{locked}}" placeholder="O que foi feito" aria-label="Comentário">
+</div>
+</sc-for>
+<div class="tr" style="grid-template-columns:2.3fr repeat(7,76px) 76px 1.5fr;background:#FAF9FB;border-bottom:0"><strong>Total do dia</strong><sc-for list="{{totals}}" as="t"><span style="text-align:center;font-weight:700;padding:6px 0;border-radius:6px;{{t.style}}" title="{{t.title}}">{{t.v}}</span></sc-for><strong style="text-align:right">{{weekTotal}}</strong><span class="mut">{{weekHint}}</span></div>
+</div>
+<div style="display:flex;gap:14px;padding:12px 16px;flex-wrap:wrap;font-size:12px;color:#5E5565;border-top:1px solid #E7E3EA">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#DCFCE7"></span>Jornada completa</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#FEF3C7"></span>Pendente de apontamento</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#C24A1A"></span>Acima do limite diário (PJ: 12 h)</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#EFECF1"></span>Fora do período da assinatura</span>
+</div>
+</div>
+<sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:10px 12px;border-radius:8px;background:#FEE2E2;color:#991B1B;font-size:14px">{{err}}</div></sc-if>
+<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+<sc-if value="{{locked}}" hint-placeholder-val="{{ false }}"><span class="mut" style="align-self:center">Enviada para aprovação de Bruno Tavares. Edição bloqueada até a decisão.</span></sc-if>
+<sc-if value="{{editable}}" hint-placeholder-val="{{ true }}"><button class="btn" onClick="{{saveDraft}}">Salvar rascunho</button><button class="btn pri" onClick="{{submit}}">Submeter semana</button></sc-if>
+<sc-if value="{{locked}}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{recall}}">Retirar envio</button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{notWeek}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding:28px;text-align:center"><h2 style="font-size:18px">Visão {{viewName}}</h2><p class="mut" style="font-size:14px;margin:8px 0 0">No protótipo, a visão semanal é a principal. As visões diária e mensal usam as mesmas regras e serão detalhadas na próxima rodada.</p></div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isAt}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px">
+<div><h1 style="font-size:26px">Minhas atividades</h1><p class="mut" style="margin:6px 0 0;font-size:14px">Atividades assinadas para você pelos gerentes de projeto.</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="4">
+<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:8px"><span class="mut">{{c.proj}}</span><span class="chip" style="{{c.billStyle}}">{{c.billTxt}}</span></div>
+<h2 style="font-size:18px">{{c.ativ}}</h2>
+<div style="font-size:14px">Assinatura: {{c.vig}} · {{c.hsem}} h/semana</div>
+<div style="font-size:14px">Gerente: {{c.gerente}}</div>
+<div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>Apontado no mês</span><strong>{{c.mes}} h</strong></div><div style="height:8px;border-radius:4px;background:#EFECF1;overflow:hidden"><div style="{{c.bar}}"></div></div></div>
+<span class="chip" style="{{c.stStyle}};align-self:flex-start">{{c.st}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+var DAYS=[['Seg 07','2026-12-07'],['Ter 08','2026-12-08'],['Qua 09','2026-12-09'],['Qui 10','2026-12-10'],['Sex 11','2026-12-11'],['Sáb 12','2026-12-12'],['Dom 13','2026-12-13']];
+var TODAY='2026-12-09',LIMIT=12,JORN=8;
+var ROWS=[{id:'r1',proj:'PRJ-0142 · Portal de Investimentos',ativ:'Desenvolvimento backend',bill:true,ini:'2026-10-01',fim:'2027-02-15',hsem:24,gerente:'Bruno Tavares',mes:38},
+{id:'r2',proj:'PRJ-0142 · Portal de Investimentos',ativ:'Testes integrados',bill:true,ini:'2026-12-10',fim:'2027-03-15',hsem:16,gerente:'Bruno Tavares',mes:0},
+{id:'r3',proj:'PRJ-0098 · Academia interna de IA',ativ:'Trilha FDE',bill:false,cat:'Treinamentos',ini:'2026-07-01',fim:'2026-12-18',hsem:4,gerente:'Larissa Nunes',mes:6},
+{id:'r4',proj:'Interno · Comunidades de prática',ativ:'Guilda de Backend',bill:false,cat:'Comunidades de prática',ini:'2026-01-01',fim:'2026-12-31',hsem:2,gerente:'Larissa Nunes',mes:3}];
+function mins(v){v=String(v||'').trim().replace(',','.');if(!v)return 0;if(v.indexOf(':')>=0){var p=v.split(':');return (parseInt(p[0])||0)*60+(parseInt(p[1])||0);}var n=parseFloat(v);return isNaN(n)?0:Math.round(n*60);}
+function fmt(m){if(!m)return '0:00';return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');}
+function br(d){var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0].slice(2);}
+class Component extends DCLogic {
+constructor(props){super(props);this.state={scr:'ts',view:'Semana',status:'Rascunho',err:'',toast:'',
+v:{'r1':['6:00','5:30','','','','',''],'r2':['','','','','','',''],'r3':['1:00','','','','','',''],'r4':['','2:00','','','','','']},
+c:{'r1':'API de carteira; revisão de PR','r2':'','r3':'Módulo 4 — agentes','r4':''}};}
+note(t){var s=this;this.setState({toast:t});clearTimeout(this._t);this._t=setTimeout(function(){s.setState({toast:''});},2600);}
+renderVals(){var s=this,st=this.state,locked=st.status==='Aguardando aprovação';
+var dayTot=[0,0,0,0,0,0,0];
+var rows=ROWS.map(function(r){var tot=0;var cells=DAYS.map(function(d,i){var out=d[1]<r.ini||d[1]>r.fim;var m=mins(st.v[r.id][i]);if(!out){tot+=m;dayTot[i]+=m;}var we=i>=5;
+return {v:out?'':st.v[r.id][i],off:out||locked,ph:out?'—':'0:00',aria:r.ativ+' — '+d[0],title:out?'Fora do período da assinatura ('+br(r.ini)+' a '+br(r.fim)+')':'',
+style:'text-align:center;padding:0 6px;'+(out?'background:#EFECF1;border-color:#EFECF1':we?'background:#FAF9FB':'')+(d[1]===TODAY&&!out?';border-color:#8C5BA8;border-width:2px':''),
+set:function(e){var val=e.target.value;s.setState(function(z){var n=Object.assign({},z.v);n[r.id]=n[r.id].slice();n[r.id][i]=val;return {v:n,err:''};});}};});
+return {proj:r.proj,ativ:r.ativ,billTxt:r.bill?'Billable':'Non-billable · '+r.cat,billStyle:r.bill?'background:#FDEEE7;color:#9A3B12':'background:#F1EEF3;color:#5E5565',vig:'Assinatura '+br(r.ini)+' – '+br(r.fim),cells:cells,total:fmt(tot),coment:st.c[r.id],
+setComent:function(e){var val=e.target.value;s.setState(function(z){var n=Object.assign({},z.c);n[r.id]=val;return {c:n};});}};});
+var over=[],pend=0;var totals=dayTot.map(function(m,i){var d=DAYS[i];var we=i>=5;var past=d[1]<=TODAY;var style,title='';
+if(m>LIMIT*60){style='background:#C24A1A;color:#fff';title='Acima do limite diário de '+LIMIT+' h';over.push(d[0]);}
+else if(!we&&m>=JORN*60)style='background:#DCFCE7;color:#166534';
+else if(!we&&past){style='background:#FEF3C7;color:#92400E';title='Faltam '+fmt(JORN*60-m)+' para a jornada';pend++;}
+else style='color:#5E5565';return {v:fmt(m),style:style,title:title};});
+var wk=dayTot.reduce(function(a,b){return a+b;},0);
+var views=['Dia','Semana','Mês'].map(function(n){return {label:n,style:st.view===n?'background:#fff;border-color:#D6D0DB':'background:transparent;border-color:transparent',go:function(){s.setState({view:n});}};});
+var cards=ROWS.map(function(r){var pct=Math.min(100,Math.round(r.mes/(r.hsem*4.3)*100));var act=TODAY>=r.ini;
+return {proj:r.proj,ativ:r.ativ,billTxt:r.bill?'Billable':'Non-billable',billStyle:r.bill?'background:#FDEEE7;color:#9A3B12':'background:#F1EEF3;color:#5E5565',vig:br(r.ini)+' – '+br(r.fim),hsem:r.hsem,gerente:r.gerente,mes:r.mes,
+bar:'height:100%;width:'+pct+'%;background:#8C5BA8',st:act?'Ativa':'Começa em '+br(r.ini),stStyle:act?'background:#DCFCE7;color:#166534':'background:#FEF3C7;color:#92400E'};});
+return {toast:st.toast,isTs:st.scr==='ts',isAt:st.scr==='at',navTs:st.scr==='ts'?'on':'',navAt:st.scr==='at'?'on':'',goTs:function(){s.setState({scr:'ts'});},goAt:function(){s.setState({scr:'at'});},
+views:views,isWeek:st.view==='Semana',notWeek:st.view!=='Semana',viewName:st.view==='Dia'?'diária':'mensal',
+days:DAYS.map(function(d){return {lbl:d[0],hStyle:d[1]===TODAY?'color:#F5AC2E':''};}),rows:rows,totals:totals,weekTotal:fmt(wk),weekHint:pend?pend+' dia(s) com jornada incompleta':'Semana em dia',
+status:st.status,statusStyle:locked?'background:#FEF3C7;color:#92400E':'background:#F1EEF3;color:#5E5565',locked:locked,editable:!locked,err:st.err,cards:cards,
+fixPrev:function(){s.note('Abrindo a semana 30/11 – 04/12 para correção (no protótipo, permanece nesta semana).');},
+saveDraft:function(){s.note('Rascunho salvo. Total da semana: '+fmt(wk)+'.');},
+submit:function(){if(over.length)return s.setState({err:'Ajuste os dias acima do limite diário: '+over.join(', ')+'.'});if(!wk)return s.setState({err:'Não há horas para submeter.'});s.setState({status:'Aguardando aprovação',err:''});s.note('Semana submetida para aprovação.');},
+recall:function(){s.setState({status:'Rascunho'});s.note('Envio retirado. A semana voltou para rascunho.');}};}
+}
+</script>
+</body>
+</html>
