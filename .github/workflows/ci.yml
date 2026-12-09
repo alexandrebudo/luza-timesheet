@@ -74,3 +74,14 @@ jobs:
       - run: docker build -t timesheet-api:ci api
       - run: docker build -t timesheet-site:ci prototipo
       - run: deploy/scripts/smoke-containers.sh timesheet-api:ci timesheet-site:ci
+      - name: E2E contra o container do site (build de produção, nginx e CSP)
+        run: |
+          docker network create ts-e2e
+          docker run -d --name timesheet-api --network ts-e2e timesheet-api:ci
+          docker run -d --name timesheet-site --network ts-e2e -p 8080:8080 timesheet-site:ci
+          for i in $(seq 1 30); do curl -sf localhost:8080/api/health/ready && break; sleep 1; done
+      - uses: actions/setup-node@v5
+        with: {node-version: 22, cache: npm, cache-dependency-path: prototipo/package-lock.json}
+      - working-directory: prototipo
+        env: {PW_BASE_URL: 'http://localhost:8080'}
+        run: npm ci && npx playwright install --with-deps chromium && npm test

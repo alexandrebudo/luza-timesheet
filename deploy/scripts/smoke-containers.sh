@@ -12,7 +12,13 @@ ok(){ echo "ok  - $1"; }; falha(){ echo "FALHOU - $1"; exit 1; }
 [[ $(curl -s -o /dev/null -w '%{http_code}' localhost:8080/health) == 200 ]] && ok "site /health 200" || falha "site /health"
 curl -s localhost:8080/ | grep -q '<div id="root">' && ok "site serve o index" || falha "site index"
 [[ $(curl -s -o /dev/null -w '%{http_code}' localhost:8080/pmo-rota-qualquer) == 200 ]] && ok "fallback de rota do SPA" || falha "fallback SPA"
-curl -sI localhost:8080/ | grep -qi 'x-content-type-options: nosniff' && ok "cabeçalhos de segurança" || falha "cabeçalhos de segurança"
+ASSET=$(curl -s localhost:8080/ | grep -o '/assets/[^"]*\.js' | head -1)
+for c in / "$ASSET" /health; do
+  h=$(curl -sI "localhost:8080$c")
+  for k in 'x-content-type-options: nosniff' 'x-frame-options: deny' 'content-security-policy:' 'referrer-policy:'; do
+    echo "$h" | grep -qi "$k" || falha "cabeçalho '$k' ausente em $c"
+  done
+done; ok "cabeçalhos de segurança em /, assets e /health"
 [[ $(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/health/ready) == 200 ]] && ok "proxy /api -> API" || falha "proxy /api"
 c=$(curl -s -o /tmp/r.json -w '%{http_code}' -X POST localhost:8080/api/v1/usuarios -H 'content-type: application/json' \
   -d '{"nome":"Teste Smoke","email":"smoke@exemplo.com","vinculo":"CLT","perfis":["TEAM_MEMBER"],"jornadaDiariaMinutos":480}')
