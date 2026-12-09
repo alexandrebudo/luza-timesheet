@@ -13,7 +13,11 @@ Fase de **validação de requisitos**. Ainda não há código de produto: o repo
 | `docs/requisitos-originais.md` | Documento de requisitos de origem |
 | `docs/hipoteses.md` | Hipóteses e perguntas em aberto, a validar antes do MVP |
 | `docs/adr/` | Registros de decisão de arquitetura (ADR) |
-| `prototipo/` | Protótipo navegável com 5 perfis e testes E2E (Playwright) |
+| `prototipo/` | Protótipo navegável com 5 perfis e testes E2E (Playwright); publicado como site |
+| `api/` | API de cadastro de usuários (TypeScript, Clean Architecture, OpenAPI) |
+| `deploy/gitops/` | Manifestos Kubernetes (Kustomize) a copiar para o repositório GitOps do budo-lab |
+| `deploy/scripts/` | Promoção de tag, verificação pós-deploy e smoke test das imagens |
+| `docs/runbook-azure.md` | Passo a passo do provisionamento e do primeiro deploy no Azure |
 
 ## Rodar o protótipo
 
@@ -26,9 +30,19 @@ npm test           # 26 testes E2E (na primeira vez: npx playwright install chro
 
 Detalhes em [`prototipo/README.md`](prototipo/README.md).
 
-## Integração contínua
+## Rodar a API
 
-O workflow `.github/workflows/prototipo.yml` roda em cada push e pull request que toque `prototipo/`: instala as dependências, gera o build e executa os testes E2E. O relatório do Playwright fica como artefato da execução. Um pull request só deve ser integrado com o workflow verde.
+```bash
+cd api
+npm install
+npm run dev        # http://localhost:8080/v1/usuarios  (contrato em /openapi.yaml)
+npm run check      # tipos + teste de arquitetura + testes
+```
+
+## CI/CD
+
+- **CI** (`.github/workflows/ci.yml`), em cada PR: API (tipos, camadas, testes, auditoria de dependências), site (build e E2E), manifestos GitOps e build + smoke test das duas imagens.
+- **CD** (`.github/workflows/cd.yml`), a cada merge na `main`: imagens no ACR → dev → hml (promoção por commit no GitOps, aplicada pelo Flux e verificada) → PR para `prd`, aprovado por pessoa. Fica desligado até a variável `DEPLOY_HABILITADO` ser `true` (veja `docs/runbook-azure.md`).
 
 ## Próximos passos
 

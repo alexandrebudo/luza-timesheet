@@ -1,0 +1,48 @@
+name: Promover e verificar
+description: Commit da nova tag no overlay do ambiente (repositório GitOps) e verificação somente leitura no AKS.
+inputs:
+  ambiente: {description: 'dev ou hml', required: true}
+  tag: {description: 'tag das imagens (sha curto)', required: true}
+  acr-login-server: {required: true}
+  gitops-url: {required: true}
+  gitops-pat: {required: true}
+  aks-resource-group: {required: true}
+  aks-name: {required: true}
+outputs:
+  url: {description: 'URL pública do ambiente', value: '${{ steps.verificar.outputs.url }}'}
+runs:
+  using: composite
+  steps:
+    - name: Commit de promoção no GitOps (branch main)
+      shell: bash
+      env: {PAT: '${{ inputs.gitops-pat }}', AMB: '${{ inputs.ambiente }}', TAG: '${{ inputs.tag }}', ACR: '${{ inputs.acr-login-server }}', URL: '${{ inputs.gitops-url }}'}
+      run: |
+        set -euo pipefail
+        AUTH="Authorization: Basic $(printf ':%s' "$PAT" | base64 -w0)"
+        echo "::add-mask::$(printf ':%s' "$PAT" | base64 -w0)"
+        rm -rf gitops && git -c http.extraHeader="$AUTH" clone --depth 1 --branch main "$URL" gitops
+        cd gitops
+        git config user.name "pipeline-luza-timesheet"; git config user.email "pipeline@luza-timesheet.invalid"
+        for tentativa in 1 2 3; do
+          "$GITHUB_WORKSPACE/deploy/scripts/promover.sh" "envs/$AMB/kustomization.yaml" "$ACR" "$TAG"
+          if git diff --quiet; then echo "o ambiente $AMB já está em $TAG"; exit 0; fi
+          git commit -qam "deploy(timesheet): $AMB -> $TAG" -m "Origem: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
+          git -c http.extraHeader="$AUTH" push origin HEAD:main && exit 0
+          echo "push recusado (outro deploy no GitOps); rebase e nova tentativa"
+          git reset -q --hard HEAD~1 && git -c http.extraHeader="$AUTH" pull -q --rebase origin main
+        done
+        echo "::error::não consegui publicar a promoção após 3 tentativas"; exit 1
+    - uses: azure/use-kubelogin@v1
+      with: {kubelogin-version: v0.1.6}
+    - name: Credenciais do AKS (somente leitura)
+      shell: bash
+      run: |
+        az aks get-credentials -g "${{ inputs.aks-resource-group }}" -n "${{ inputs.aks-name }}" --overwrite-existing --format azure
+        kubelogin convert-kubeconfig -l azurecli
+    - name: Estado do Flux
+      shell: bash
+      run: az k8s-configuration flux show -g "${{ inputs.aks-resource-group }}" -c "${{ inputs.aks-name }}" -t managedClusters -n "gitops-${{ inputs.ambiente }}" --query "{estado:complianceState,erro:errorMessage}" -o table || true
+    - id: verificar
+      name: Verificar ${{ inputs.ambiente }}
+      shell: bash
+      run: '"$GITHUB_WORKSPACE/deploy/scripts/verificar.sh" "${{ inputs.ambiente }}" "${{ inputs.tag }}"'

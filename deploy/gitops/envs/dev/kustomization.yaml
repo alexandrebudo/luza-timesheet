@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: dev
+resources:
+  - namespace.yaml
+  - ../../apps/timesheet-api/base
+  - ../../apps/timesheet-site/base
+# O pipeline troca newTag (commit de promoção). ACR_LOGIN_SERVER é trocado uma vez no bootstrap.
+images:
+  - name: timesheet-api
+    newName: ACR_LOGIN_SERVER/timesheet-api
+    newTag: inicial
+  - name: timesheet-site
+    newName: ACR_LOGIN_SERVER/timesheet-site
+    newTag: inicial

@@ -1,0 +1,76 @@
+name: CI — testes, imagens e manifestos
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
+
+jobs:
+  api:
+    name: API — tipos, arquitetura e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: {run: {working-directory: api}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 22, cache: npm, cache-dependency-path: api/package-lock.json}
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run arch
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+
+  site:
+    name: Site — build e E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: {run: {working-directory: prototipo}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 22, cache: npm, cache-dependency-path: prototipo/package-lock.json}
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: {name: relatorio-playwright, path: prototipo/playwright-report/, retention-days: 14}
+
+  gitops:
+    name: Manifestos GitOps
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: kustomize build de cada ambiente
+        run: for e in dev hml prd; do echo "== $e"; kubectl kustomize deploy/gitops/envs/$e > /tmp/$e.yaml; grep -c '^kind:' /tmp/$e.yaml; done
+      - name: Script de promoção altera só as imagens
+        run: |
+          cp deploy/gitops/envs/dev/kustomization.yaml /tmp/k.yaml
+          deploy/scripts/promover.sh /tmp/k.yaml acrteste.azurecr.io abc1234
+          diff <(yq 'del(.images)' deploy/gitops/envs/dev/kustomization.yaml) <(yq 'del(.images)' /tmp/k.yaml)
+          test "$(yq '.images[] | select(.name=="timesheet-api") | .newName + ":" + .newTag' /tmp/k.yaml)" = "acrteste.azurecr.io/timesheet-api:abc1234"
+          test "$(yq '.images[] | select(.name=="timesheet-site") | .newName + ":" + .newTag' /tmp/k.yaml)" = "acrteste.azurecr.io/timesheet-site:abc1234"
+          ! deploy/scripts/promover.sh /tmp/k.yaml acrteste.azurecr.io 'tag;rm' 2>/dev/null
+
+  imagens:
+    name: Imagens — build e smoke test
+    needs: [api, site]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t timesheet-api:ci api
+      - run: docker build -t timesheet-site:ci prototipo
+      - run: deploy/scripts/smoke-containers.sh timesheet-api:ci timesheet-site:ci
