@@ -1,134 +1,77 @@
-name: CD — publicar no AKS (budo-lab)
+name: CD
 
-# Fluxo (skill deploy-azure-aks-gitops): testes -> imagens no ACR -> commit da tag em envs/dev -> Flux aplica
-# -> verificação -> mesma tag em envs/hml -> verificação -> PR para a branch prd do GitOps.
-# Produção só entra quando o Alexandre aprova e mescla o PR no Azure Repos (DEP-03).
-# Enquanto a variável DEPLOY_HABILITADO não for "true", só os testes rodam (o lab ainda não foi provisionado).
+# Padrão comum aos serviços da LUZA (ADR-002). Depois do CI verde em main: constrói a imagem uma vez, publica no ACR e promove para dev pelo git.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths: ['api/**', 'prototipo/**', 'deploy/**', '.github/workflows/cd.yml', '.github/workflows/ci.yml', '.github/actions/**']
   workflow_dispatch:
 
+concurrency: {group: cd-dev, cancel-in-progress: false}
+
 permissions:
-  contents: read
-  id-token: write   # OIDC com o Azure: nenhum segredo de nuvem guardado no GitHub
-
-concurrency:
-  group: cd-timesheet
-  cancel-in-progress: false
-
-env:
-  ACR_LOGIN_SERVER: ${{ vars.ACR_NAME }}.azurecr.io
+  contents: write
+  id-token: write
 
 jobs:
-  testes:
-    uses: ./.github/workflows/ci.yml
-
-  imagens:
-    name: Publicar imagens no ACR
-    needs: testes
-    if: ${{ vars.DEPLOY_HABILITADO == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    outputs:
-      tag: ${{ steps.tag.outputs.tag }}
-    steps:
-      - uses: actions/checkout@v5
-      - id: tag
-        run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-      - uses: azure/login@v2
-        with: {client-id: '${{ vars.AZURE_CLIENT_ID }}', tenant-id: '${{ vars.AZURE_TENANT_ID }}', subscription-id: '${{ vars.AZURE_SUBSCRIPTION_ID }}'}
-      - run: az acr login -n "${{ vars.ACR_NAME }}"
-      - name: Build e push (a mesma imagem segue para todos os ambientes)
-        run: |
-          for app in api:timesheet-api prototipo:timesheet-site; do
-            dir=${app%%:*}; nome=${app##*:}
-            docker build -t "$ACR_LOGIN_SERVER/$nome:${{ steps.tag.outputs.tag }}" --label org.opencontainers.image.revision=$GITHUB_SHA "$dir"
-            docker push "$ACR_LOGIN_SERVER/$nome:${{ steps.tag.outputs.tag }}"
-          done
-
   dev:
-    name: Promover e verificar dev
-    needs: imagens
+    # Só depois do provisionamento (infra/provisionar.sh cria as variáveis); antes disso o job é pulado.
+    if: vars.AZURE_CLIENT_ID != '' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
-    environment: {name: dev, url: '${{ steps.pv.outputs.url }}'}
-    timeout-minutes: 20
+    environment: dev
+    env:
+      ACR: ${{ vars.ACR_NAME }}
+      AKS_NAME: ${{ vars.AKS_NAME }}
+      AKS_RG: ${{ vars.AKS_RG }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
-      - uses: actions/checkout@v5
+      - name: Código da versão aprovada no CI
+        uses: actions/checkout@v4
+        with: {ref: "${{ env.SHA }}", path: app}
+      - name: Repositório em main (para o commit de promoção)
+        uses: actions/checkout@v4
+        with: {ref: main, path: gitops}
       - uses: azure/login@v2
-        with: {client-id: '${{ vars.AZURE_CLIENT_ID }}', tenant-id: '${{ vars.AZURE_TENANT_ID }}', subscription-id: '${{ vars.AZURE_SUBSCRIPTION_ID }}'}
-      - id: pv
-        uses: ./.github/actions/promover-e-verificar
         with:
-          ambiente: dev
-          tag: ${{ needs.imagens.outputs.tag }}
-          acr-login-server: ${{ env.ACR_LOGIN_SERVER }}
-          gitops-url: ${{ vars.GITOPS_REPO_URL }}
-          gitops-pat: ${{ secrets.AZDO_GITOPS_PAT }}
-          aks-resource-group: ${{ vars.AKS_RESOURCE_GROUP }}
-          aks-name: ${{ vars.AKS_NAME }}
-
-  hml:
-    name: Promover e verificar hml
-    needs: [imagens, dev]
-    runs-on: ubuntu-latest
-    environment: {name: hml, url: '${{ steps.pv.outputs.url }}'}
-    timeout-minutes: 20
-    outputs:
-      url: ${{ steps.pv.outputs.url }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: azure/login@v2
-        with: {client-id: '${{ vars.AZURE_CLIENT_ID }}', tenant-id: '${{ vars.AZURE_TENANT_ID }}', subscription-id: '${{ vars.AZURE_SUBSCRIPTION_ID }}'}
-      - id: pv
-        uses: ./.github/actions/promover-e-verificar
-        with:
-          ambiente: hml
-          tag: ${{ needs.imagens.outputs.tag }}
-          acr-login-server: ${{ env.ACR_LOGIN_SERVER }}
-          gitops-url: ${{ vars.GITOPS_REPO_URL }}
-          gitops-pat: ${{ secrets.AZDO_GITOPS_PAT }}
-          aks-resource-group: ${{ vars.AKS_RESOURCE_GROUP }}
-          aks-name: ${{ vars.AKS_NAME }}
-
-  prd:
-    name: Abrir PR de produção no GitOps
-    needs: [imagens, hml]
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v5
-      - name: Branch de release a partir de prd e pull request
-        env:
-          PAT: ${{ secrets.AZDO_GITOPS_PAT }}
-          URL: ${{ vars.GITOPS_REPO_URL }}
-          TAG: ${{ needs.imagens.outputs.tag }}
-          HML_URL: ${{ needs.hml.outputs.url }}
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build e push da imagem (uma vez por commit)
+        id: imagem
+        working-directory: app
         run: |
-          set -euo pipefail
-          B64=$(printf ':%s' "$PAT" | base64 -w0); echo "::add-mask::$B64"
-          AUTH="Authorization: Basic $B64"
-          git -c http.extraHeader="$AUTH" clone --depth 1 --branch prd "$URL" gitops && cd gitops
-          ANTERIOR=$(yq '.images[] | select(.name=="timesheet-site") | .newTag' envs/prd/kustomization.yaml)
-          RAMO="release/timesheet-$TAG"
-          git checkout -qb "$RAMO"
-          git config user.name "pipeline-luza-timesheet"; git config user.email "pipeline@luza-timesheet.invalid"
-          "$GITHUB_WORKSPACE/deploy/scripts/promover.sh" envs/prd/kustomization.yaml "$ACR_LOGIN_SERVER" "$TAG"
-          if git diff --quiet; then echo "prd já está em $TAG"; exit 0; fi
-          git commit -qam "release(timesheet): prd -> $TAG"
-          git -c http.extraHeader="$AUTH" push -q origin "$RAMO"
-          # URL no formato https://dev.azure.com/<org>/<projeto>/_git/<repo>
-          ORG=$(echo "$URL" | cut -d/ -f4); PROJ=$(echo "$URL" | cut -d/ -f5); REPO=$(echo "$URL" | cut -d/ -f7)
-          RUN="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          DESC="## Release timesheet ($TAG)"$'\n\n'
-          DESC+="**O que muda:** imagens timesheet-api e timesheet-site na tag \`$TAG\` ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)."$'\n\n'
-          DESC+="**Evidências em hml:** Flux aplicou, rollout concluído e HTTP 200 em /health, /, /api/health/ready e /api/v1/usuarios ($HML_URL). Execução: $RUN"$'\n\n'
-          DESC+="**Versão anterior em prd (rollback):** \`$ANTERIOR\`. Reverter este PR volta para ela."$'\n\n'
-          DESC+="**Riscos:** API sem autenticação e com dados em memória (ADR-002): usar só dados fictícios; os dados somem a cada reinício."$'\n\n'
-          DESC+="**Observar depois:** rollout em prd, /health e /api/health/ready, logs de ERROR da API."
-          jq -n --arg s "refs/heads/$RAMO" --arg t "refs/heads/prd" --arg ti "release(timesheet): prd -> $TAG" --arg d "$DESC" \
-            '{sourceRefName:$s,targetRefName:$t,title:$ti,description:$d}' > pr.json
-          curl -sS --fail-with-body -H "$AUTH" -H 'Content-Type: application/json' -d @pr.json \
-            "https://dev.azure.com/$ORG/$PROJ/_apis/git/repositories/$REPO/pullrequests?api-version=7.1" | jq -r '"PR aberto: " + (.pullRequestId|tostring)'
-          echo "### PR de produção aberto no Azure Repos para \`$TAG\`. Aguarda aprovação." >> "$GITHUB_STEP_SUMMARY"
+          TAG=$(git rev-parse --short=7 HEAD)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if az acr repository show-tags -n "$ACR" --repository timesheet-site -o tsv 2>/dev/null | grep -qx "$TAG"; then
+            echo "Imagem $TAG já existe no ACR; não reconstrói."
+            exit 0
+          fi
+          az acr login -n "$ACR"
+          docker build -t "$ACR.azurecr.io/timesheet-site:$TAG" \
+            --label org.opencontainers.image.revision="$SHA" \
+            --label org.opencontainers.image.source="${{ github.server_url }}/${{ github.repository }}" prototipo
+          docker push "$ACR.azurecr.io/timesheet-site:$TAG"
+      - name: Promover para dev (commit em gitops/envs/dev)
+        id: promocao
+        working-directory: gitops
+        env: {TAG: "${{ steps.imagem.outputs.tag }}"}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/ambiente.py gerar dev --acr "$ACR" --tag "$TAG"
+          if git diff --quiet; then echo "dev já está em $TAG"; exit 0; fi
+          git commit -am "deploy(timesheet-site): dev -> $TAG [skip ci]"
+          for _ in 1 2 3; do git push && break; git pull --rebase; done
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Verificar dev
+        working-directory: gitops
+        run: scripts/verificar.sh dev "${{ steps.imagem.outputs.tag }}"
+      - name: Reverter a promoção se a verificação falhou
+        if: failure() && steps.promocao.outputs.commit != ''
+        working-directory: gitops
+        run: |
+          git pull --rebase
+          git revert --no-edit "${{ steps.promocao.outputs.commit }}"
+          git commit --amend -m "revert(timesheet-site): dev volta à versão anterior; verificação de ${{ steps.imagem.outputs.tag }} falhou [skip ci]"
+          git push

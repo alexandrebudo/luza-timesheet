@@ -1,35 +1,19 @@
-name: CI — testes, imagens e manifestos
+name: CI
 
 on:
   pull_request:
   push:
-    branches-ignore: [main]
-  workflow_call:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  api:
-    name: API — tipos, arquitetura e testes
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults: {run: {working-directory: api}}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: {node-version: 22, cache: npm, cache-dependency-path: api/package-lock.json}
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run arch
-      - run: npm test
-      - run: npm run build
-      - run: npm audit --omit=dev --audit-level=high
-
   site:
     name: Site — build e E2E
     runs-on: ubuntu-latest
@@ -47,39 +31,33 @@ jobs:
         if: ${{ !cancelled() }}
         with: {name: relatorio-playwright, path: prototipo/playwright-report/, retention-days: 14}
 
-  gitops:
-    name: Manifestos GitOps
+  entrega:
+    name: Entrega — geradores, manifestos e scripts
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - name: kustomize build de cada ambiente
-        run: for e in dev hml prd; do echo "== $e"; kubectl kustomize deploy/gitops/envs/$e > /tmp/$e.yaml; grep -c '^kind:' /tmp/$e.yaml; done
-      - name: Script de promoção altera só as imagens
-        run: |
-          cp deploy/gitops/envs/dev/kustomization.yaml /tmp/k.yaml
-          deploy/scripts/promover.sh /tmp/k.yaml acrteste.azurecr.io abc1234
-          diff <(yq 'del(.images)' deploy/gitops/envs/dev/kustomization.yaml) <(yq 'del(.images)' /tmp/k.yaml)
-          test "$(yq '.images[] | select(.name=="timesheet-api") | .newName + ":" + .newTag' /tmp/k.yaml)" = "acrteste.azurecr.io/timesheet-api:abc1234"
-          test "$(yq '.images[] | select(.name=="timesheet-site") | .newName + ":" + .newTag' /tmp/k.yaml)" = "acrteste.azurecr.io/timesheet-site:abc1234"
-          ! deploy/scripts/promover.sh /tmp/k.yaml acrteste.azurecr.io 'tag;rm' 2>/dev/null
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install pytest ruff shellcheck-py actionlint-py
+      - name: Lint (ruff, shellcheck, actionlint)
+        run: ruff check scripts tests-entrega && shellcheck scripts/*.sh infra/*.sh && actionlint
+      - name: Testes (gerador de ambientes, plataforma, render e verificação com dublês)
+        run: pytest -q tests-entrega   # kubectl do runner faz o render (kubectl kustomize)
 
-  imagens:
-    name: Imagens — build e smoke test
-    needs: [api, site]
+  imagem:
+    name: Imagem — build, smoke e E2E no container
+    needs: [site]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - run: docker build -t timesheet-api:ci api
       - run: docker build -t timesheet-site:ci prototipo
-      - run: deploy/scripts/smoke-containers.sh timesheet-api:ci timesheet-site:ci
-      - name: E2E contra o container do site (build de produção, nginx e CSP)
+      - run: scripts/smoke-site.sh timesheet-site:ci
+      - name: Subir o container para o E2E (build de produção, nginx e CSP)
         run: |
-          docker network create ts-e2e
-          docker run -d --name timesheet-api --network ts-e2e timesheet-api:ci
-          docker run -d --name timesheet-site --network ts-e2e -p 8080:8080 timesheet-site:ci
-          for i in $(seq 1 30); do curl -sf localhost:8080/api/health/ready && break; sleep 1; done
+          docker run -d --name site-e2e -p 8080:8080 timesheet-site:ci
+          for _ in $(seq 1 30); do curl -sf localhost:8080/health && break; sleep 1; done
       - uses: actions/setup-node@v5
         with: {node-version: 22, cache: npm, cache-dependency-path: prototipo/package-lock.json}
       - working-directory: prototipo
