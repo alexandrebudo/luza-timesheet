@@ -1,0 +1,31 @@
+# Gerado por scripts/plataforma.py — não edite à mão.
+---
+apiVersion: approuting.kubernetes.azure.com/v1alpha1
+kind: NginxIngressController
+metadata: {name: nginx-dev}
+spec:
+  ingressClassName: nginx-dev
+  controllerNamePrefix: nginx-dev
+  loadBalancerAnnotations:
+    service.beta.kubernetes.io/azure-allowed-ip-ranges: "203.0.113.10/32"
+  scaling: {minReplicas: 1, maxReplicas: 2}   # cabe no nó B2s do lab
+---
+apiVersion: approuting.kubernetes.azure.com/v1alpha1
+kind: NginxIngressController
+metadata: {name: nginx-hml}
+spec:
+  ingressClassName: nginx-hml
+  controllerNamePrefix: nginx-hml
+  loadBalancerAnnotations:
+    service.beta.kubernetes.io/azure-allowed-ip-ranges: "203.0.113.10/32"
+  scaling: {minReplicas: 1, maxReplicas: 2}   # cabe no nó B2s do lab
+---
+apiVersion: approuting.kubernetes.azure.com/v1alpha1
+kind: NginxIngressController
+metadata: {name: nginx-prd}
+spec:
+  ingressClassName: nginx-prd
+  controllerNamePrefix: nginx-prd
+  loadBalancerAnnotations:
+    service.beta.kubernetes.io/azure-allowed-ip-ranges: "203.0.113.10/32"
+  scaling: {minReplicas: 1, maxReplicas: 2}   # cabe no nó B2s do lab

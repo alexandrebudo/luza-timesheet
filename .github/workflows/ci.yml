@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Site — build e E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: {run: {working-directory: prototipo}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 22, cache: npm, cache-dependency-path: prototipo/package-lock.json}
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: {name: relatorio-playwright, path: prototipo/playwright-report/, retention-days: 14}
+
+  entrega:
+    name: Entrega — geradores, manifestos e scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install pytest ruff shellcheck-py actionlint-py
+      - name: Lint (ruff, shellcheck, actionlint)
+        run: ruff check scripts tests-entrega && shellcheck scripts/*.sh infra/*.sh && actionlint
+      - name: Testes (gerador de ambientes, plataforma, render e verificação com dublês)
+        run: pytest -q tests-entrega   # kubectl do runner faz o render (kubectl kustomize)
+
+  imagem:
+    name: Imagem — build, smoke e E2E no container
+    needs: [site]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t timesheet-site:ci prototipo
+      - run: scripts/smoke-site.sh timesheet-site:ci
+      - name: Subir o container para o E2E (build de produção, nginx e CSP)
+        run: |
+          docker run -d --name site-e2e -p 8080:8080 timesheet-site:ci
+          for _ in $(seq 1 30); do curl -sf localhost:8080/health && break; sleep 1; done
+      - uses: actions/setup-node@v5
+        with: {node-version: 22, cache: npm, cache-dependency-path: prototipo/package-lock.json}
+      - working-directory: prototipo
+        env: {PW_BASE_URL: 'http://localhost:8080'}
+        run: npm ci && npx playwright install --with-deps chromium && npm test
