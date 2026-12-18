@@ -57,7 +57,7 @@ def controladores(ips: list[str]) -> str:
                     f"  controllerNamePrefix: nginx-{amb}",
                     "  loadBalancerAnnotations:",
                     f'    service.beta.kubernetes.io/azure-allowed-ip-ranges: "{",".join(ips)}"',
-                    "  scaling: {minReplicas: 1, maxReplicas: 2}   # cabe no nó B2s do lab",
+                    "  scaling: {minReplicas: 1, maxReplicas: 2}   # cabe no nó único do lab",
                 ]
             )
         )

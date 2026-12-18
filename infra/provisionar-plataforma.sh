@@ -2,7 +2,7 @@
 # Provisiona a plataforma de ingress do budo-lab, compartilhada pelos serviços da LUZA (ADR-002), uma vez,
 # por uma pessoa (DEP-02). Rode antes do infra/provisionar.sh de cada serviço.
 #
-# Cria ou reaproveita: grupo, ACR, AKS (1 nó B2s), extensão do Flux, add-on de roteamento (NGINX gerenciado)
+# Cria ou reaproveita: grupo, ACR, AKS (1 nó D2als_v6), extensão do Flux, add-on de roteamento (NGINX gerenciado)
 # sem o controlador padrão, e a configuração do Flux "luza-plataforma", que aplica gitops/plataforma: um
 # controlador NGINX por ambiente (nginx-dev, nginx-hml, nginx-prd), cada um com IP público próprio e acesso
 # restrito aos IPs de origem informados.
@@ -17,7 +17,7 @@ set -euo pipefail
 RG="${RG:-rg-budo-lab-shared}"
 LOC="${LOC:-brazilsouth}"
 AKS="${AKS:-aks-budo-lab}"
-VM_SIZE="${VM_SIZE:-Standard_B2s}"
+VM_SIZE="${VM_SIZE:-Standard_D2als_v6}"   # 2 vCPU, 4 GiB (B2s não é liberado em assinaturas novas no brazilsouth)
 REPO="${REPO:-alexandrebudo/luza-timesheet}"
 TAGS=(solucao=budo-lab ambiente=shared dono=alexandre gerenciado-por=humano custo=lab)
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"

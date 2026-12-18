@@ -8,7 +8,7 @@ spec:
   controllerNamePrefix: nginx-dev
   loadBalancerAnnotations:
     service.beta.kubernetes.io/azure-allowed-ip-ranges: "203.0.113.10/32"
-  scaling: {minReplicas: 1, maxReplicas: 2}   # cabe no nó B2s do lab
+  scaling: {minReplicas: 1, maxReplicas: 2}   # cabe no nó único do lab
 ---
 apiVersion: approuting.kubernetes.azure.com/v1alpha1
 kind: NginxIngressController
@@ -18,7 +18,7 @@ spec:
   controllerNamePrefix: nginx-hml
   loadBalancerAnnotations:
     service.beta.kubernetes.io/azure-allowed-ip-ranges: "203.0.113.10/32"
-  scaling: {minReplicas: 1, maxReplicas: 2}   # cabe no nó B2s do lab
+  scaling: {minReplicas: 1, maxReplicas: 2}   # cabe no nó único do lab
 ---
 apiVersion: approuting.kubernetes.azure.com/v1alpha1
 kind: NginxIngressController
@@ -28,4 +28,4 @@ spec:
   controllerNamePrefix: nginx-prd
   loadBalancerAnnotations:
     service.beta.kubernetes.io/azure-allowed-ip-ranges: "203.0.113.10/32"
-  scaling: {minReplicas: 1, maxReplicas: 2}   # cabe no nó B2s do lab
+  scaling: {minReplicas: 1, maxReplicas: 2}   # cabe no nó único do lab

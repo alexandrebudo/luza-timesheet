@@ -27,7 +27,7 @@ com token. Cada serviço também abria um IP público por ambiente e todos dispu
 O NGINX gerenciado do add-on de roteamento perdeu o suporte da Microsoft em novembro de 2026 (o projeto
 upstream Ingress-NGINX foi arquivado em março de 2026). O sucessor suportado é a implementação com Gateway
 API do mesmo add-on (`approuting-istio`, GA em abril de 2026), que exige no mínimo 2 réplicas por Gateway
-e o istiod, o que não cabe no nó B2s do lab. O Alexandre escolheu manter o NGINX no lab, ciente de que:
+e o istiod, o que não cabe no nó único do lab (2 vCPU, 4 GiB). O Alexandre escolheu manter o NGINX no lab, ciente de que:
 - não há mais patches de segurança: uma vulnerabilidade nova no NGINX fica aberta;
 - a restrição por IP reduz a exposição, mas não substitui patches.
 
