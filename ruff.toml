@@ -1,0 +1,10 @@
+# Lint dos scripts de entrega e dos seus testes (mesma régua do luza-users).
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
+ignore = ["S101"]  # assert nos testes
+
+[lint.per-file-ignores]
+"tests-entrega/**" = ["S603", "S607"]  # testes chamam kustomize e bash com argumentos fixos

@@ -1,0 +1,14 @@
+# O Timesheet fica na raiz do IP do ambiente. /usuarios e /projetos são rotas de outros serviços, no mesmo
+# controlador (nginx-<amb>); o NGINX escolhe o caminho mais específico. A classe é trocada por ambiente.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: timesheet-site
+spec:
+  ingressClassName: nginx-dev
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: timesheet-site, port: {number: 80}}}
